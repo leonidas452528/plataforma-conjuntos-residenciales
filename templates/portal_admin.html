@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}Portal y ajustes · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Portal del residente y ajustes</h1></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<section>
+  <h2>Logo del conjunto</h2>
+  <div class="logo-actual">
+    {% if c.logo %}<img src="/logo/{{ c.slug }}" alt="Logo de {{ c.nombre }}" class="logo-vista">
+    {% else %}<p class="vacio">Aún no hay logo. Aparecerá en el menú, en el portal de los residentes y en las cartas de cobro.</p>{% endif %}
+  </div>
+  <form method="post" action="/c/{{ c.slug }}/portal/logo" enctype="multipart/form-data" class="formulario">
+    <label>{{ 'Cambiar logo' if c.logo else 'Subir logo' }} (PNG o JPG, hasta 1 MB)
+      <input type="file" name="archivo" accept="image/png,image/jpeg" required>
+    </label>
+    <button class="boton sec" type="submit">Guardar logo</button>
+  </form>
+</section>
+
+<section>
+  <h2>Acceso de los residentes</h2>
+  <p>Dirección del portal: <strong>{{ url }}</strong></p>
+  <p><a href="/c/{{ c.slug }}/portal/solicitudes">Solicitudes de clave de los residentes</a></p>
+  <p>{{ est.con_codigo }} de {{ est.unidades }} unidades tienen código de acceso; {{ est.activos }} ingresaron en los últimos 30 días.</p>
+  <form method="post" action="/c/{{ c.slug }}/portal/codigos" class="formulario">
+    <div class="acciones">
+      <button class="boton" type="submit">Generar códigos para las unidades sin acceso</button>
+    </div>
+    <small>Los códigos se muestran una sola vez, para imprimirlos y entregarlos. La plataforma no los guarda en claro.</small>
+  </form>
+  <form method="post" action="/c/{{ c.slug }}/portal/codigos" class="formulario">
+    <div class="par">
+      <label>Reemitir el código de una unidad
+        <input type="text" name="unidad" inputmode="numeric" placeholder="Por ejemplo 3505" autocomplete="off" required>
+      </label>
+    </div>
+    <button class="boton sec" type="submit">Generar un código nuevo</button>
+    <small>Cierra las sesiones abiertas de esa unidad.</small>
+  </form>
+</section>
+
+<section>
+  <h2>Estado de cuenta en el portal</h2>
+  {% if c.portal_saldo %}
+    <p>Los residentes <strong>ven</strong> su estado de cuenta{% if periodo %}, con corte a {{ periodo|mes }}{% endif %}.</p>
+    {% if atraso and atraso >= 2 %}<p class="aviso desactualizada">La cartera cargada es de hace {{ atraso }} meses. Conviene ocultarla hasta actualizarla.</p>{% endif %}
+    <form method="post" action="/c/{{ c.slug }}/portal/saldo"><input type="hidden" name="visible" value="no">
+      <button class="boton sec" type="submit">Dejar de mostrarlo</button></form>
+  {% else %}
+    <p>Los residentes <strong>no ven</strong> su saldo. Solo debería habilitarse cuando la cartera esté actualizada.</p>
+    {% if atraso and atraso >= 2 %}<p class="aviso desactualizada">La cartera cargada es de {{ periodo|mes }}, de hace {{ atraso }} meses. Actualízala antes de mostrarla.</p>{% endif %}
+    <form method="post" action="/c/{{ c.slug }}/portal/saldo"
+          onsubmit="return confirm('Cada residente verá su saldo con corte a la cartera cargada. ¿La cartera está actualizada?')">
+      <input type="hidden" name="visible" value="si">
+      <button class="boton sec" type="submit">Mostrar el estado de cuenta a los residentes</button></form>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Comprobantes de pago</h2>
+  <p>{{ pendientes }} {{ 'comprobante' if pendientes == 1 else 'comprobantes' }} por revisar.
+    <a href="/c/{{ c.slug }}/comprobantes">Ir a revisarlos</a></p>
+</section>
+{% endblock %}

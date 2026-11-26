@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ k.titulo }} · {{ c.nombre }}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="cartelera">
+<div class="barra-impresion">
+  <button class="boton" type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+  <span>Tamaño carta, en vertical.</span>
+</div>
+<article class="hoja">
+  <header>
+    {% if c.logo %}<img class="logo-cartelera" src="/logo/{{ c.slug }}" alt="">{% endif %}
+    <div>
+      <h1>Comunicado</h1>
+      <p class="conjunto">{{ c.nombre }}</p>
+      <p class="corte">{{ k.publicado.astimezone().strftime('%d/%m/%Y') if k.publicado else hoy.strftime('%d/%m/%Y') }}
+        {% if k.alcance == 'torre' %}· Dirigido a la torre {{ k.torre }}{% elif k.alcance == 'unidad' %}· Dirigido al apartamento {{ k.unidad }}{% endif %}</p>
+    </div>
+  </header>
+  <h2 class="titulo-comunicado">{{ k.titulo }}</h2>
+  <p class="cuerpo-comunicado">{{ k.cuerpo }}</p>
+  <footer><p>Atentamente,</p><p><strong>Administración — {{ c.nombre }}</strong></p></footer>
+</article>
+</body>
+</html>

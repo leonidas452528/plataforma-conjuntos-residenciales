@@ -1,0 +1,85 @@
+{% extends "portal_base.html" %}
+{% block titulo %}Mi unidad · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>Apartamento {{ r.codigo }}</h1>
+{% if r.propietario %}<p class="nota-pagina">{{ r.propietario|nombre }}</p>{% endif %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<div class="acciones grande">
+  <a class="boton" href="/r/{{ c.slug }}/mensaje">Escribir a la administración</a>
+  <a class="boton sec" href="/r/{{ c.slug }}/comprobante">Enviar un comprobante de pago</a>
+  <a class="boton sec" href="/r/{{ c.slug }}/registro">Mi registro</a>
+</div>
+
+{% if comunicados %}
+<section>
+  <h2>Comunicados</h2>
+  <ul class="lista-comunicados">
+    {% for k in comunicados %}
+    <li><a href="/r/{{ c.slug }}/comunicado/{{ k.id }}">{{ k.titulo }}</a>
+      <small>{{ k.publicado.astimezone().strftime('%d/%m/%Y') }}{% if k.requiere_acuse and not k.enterado %} · <span class="falla">falta confirmar que estás enterado</span>{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Estado de cuenta</h2>
+  {% if estado %}
+    {% if atraso and atraso >= 2 %}
+    <p class="aviso desactualizada" role="note">Esta información tiene corte a {{ estado.periodo|mes }}. Puede no incluir pagos recientes: si ya pagaste, envía tu comprobante.</p>
+    {% endif %}
+    <table class="libro">
+      <tbody>
+        {% for nombre, valor in [('Administración', estado.admon), ('Intereses', estado.intereses), ('Cuota extra', estado.cuota_extra), ('Retroactivo', estado.retro), ('Cargos jurídicos', estado.cargos_juridicos), ('Multas', estado.multa_asamblea + estado.multa_convivencia), ('Otros cargos', estado.otros), ('Anticipo a tu favor', estado.anticipo)] if valor %}
+        <tr><td>{{ nombre }}</td><td class="num">{{ valor|cop }}</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">{% if estado.saldo > 0 %}Saldo pendiente{% elif estado.saldo < 0 %}Saldo a tu favor{% else %}Estás al día{% endif %} con corte a {{ estado.periodo|mes }}</th>
+            <td class="num">{{ estado.saldo|cop }}</td></tr>
+      </tfoot>
+    </table>
+  {% else %}
+    <p class="vacio">Tu estado de cuenta estará disponible aquí cuando la administración publique la cartera actualizada. Para dudas, escríbele desde el botón de arriba.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Mis mensajes</h2>
+  {% if mensajes %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Radicado</th><th>Asunto</th><th>Fecha</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for m in mensajes %}
+      <tr>
+        <td class="apto"><a href="/r/{{ c.slug }}/mensaje/{{ m.radicado }}">{{ m.radicado }}</a></td>
+        <td>{{ m.asunto }}</td>
+        <td>{{ m.creado.astimezone().strftime('%d/%m/%Y') }}</td>
+        <td>{{ m.estado }}{% if m.respondida %}<small>Tiene respuesta</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Aún no has enviado mensajes.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Mis comprobantes de pago</h2>
+  {% if comprobantes %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Enviado</th><th>Fecha del pago</th><th class="num">Valor</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for k in comprobantes %}
+      <tr>
+        <td>{{ k.creado.astimezone().strftime('%d/%m/%Y') }}</td>
+        <td>{{ k.fecha_pago.strftime('%d/%m/%Y') }}</td>
+        <td class="num">{{ k.valor|cop }}</td>
+        <td>{{ k.estado }}{% if k.estado == 'Rechazado' and k.nota %}<small class="falla">{{ k.nota }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Aún no has enviado comprobantes.</p>{% endif %}
+</section>
+{% endblock %}

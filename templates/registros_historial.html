@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Historial del apto {{ un.codigo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Historial del apartamento {{ un.codigo }}</h1><span class="periodo">Torre {{ un.torre }}</span></header>
+<p class="nota-pagina">Todas las versiones registradas de este inmueble, de la más reciente a la más antigua. Nada se sobrescribe.</p>
+{% if lista %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Fecha</th><th>Tipo</th><th>Firmó</th><th>Vigencia</th><th>Radicado</th></tr></thead>
+  <tbody>{% for r in lista %}
+    <tr><td>{{ r.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</td><td>{{ {'propietario': 'Propietario', 'residente': 'Residentes', 'dp': 'Visitante'}[r.tipo] }}</td>
+      <td>{{ r.nombre|nombre }}</td><td>{% if r.tipo == 'dp' %}—{% elif r.vigente %}Vigente{% else %}No vigente{% endif %}</td>
+      <td class="apto"><a href="/c/{{ c.slug }}/registros/{{ r.radicado }}">{{ r.radicado }}</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vacio">Este apartamento no tiene registros todavía.</p>{% endif %}
+<p><a href="/c/{{ c.slug }}/registros/nuevo?tipo=propietario&unidad={{ un.codigo }}">Registrar propietario</a> · <a href="/c/{{ c.slug }}/registros/nuevo?tipo=residente&unidad={{ un.codigo }}">Registrar residentes</a></p>
+{% endblock %}

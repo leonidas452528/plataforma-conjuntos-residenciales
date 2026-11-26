@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}{{ k.titulo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>{{ k.titulo }}</h1>
+  <span class="periodo">{{ k.estado }}</span>
+</header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Dirigido a</dt><dd>{% if k.alcance == 'todos' %}Todo el conjunto{% elif k.alcance == 'torre' %}Torre {{ k.torre }}{% else %}Apto {{ k.unidad }}{% endif %}</dd></div>
+  <div><dt>Publicado</dt><dd>{{ k.publicado.astimezone().strftime('%d/%m/%Y %H:%M') if k.publicado else 'Aún no' }}</dd></div>
+  <div><dt>Visible hasta</dt><dd>{{ k.vence.strftime('%d/%m/%Y') if k.vence else 'Sin fecha' }}</dd></div>
+  <div><dt>Acuse de recibido</dt><dd>{% if k.requiere_acuse %}{{ dest.enterados }} de {{ dest.total }}{% else %}No se pide{% endif %}</dd></div>
+</dl>
+<section><h2>Texto</h2><p class="texto">{{ k.cuerpo }}</p></section>
+
+<div class="acciones">
+  {% if k.estado == 'Borrador' %}
+  <form method="post" action="/c/{{ c.slug }}/comunicados/{{ k.id }}/estado"><input type="hidden" name="accion" value="publicar"><button class="boton" type="submit">Publicar</button></form>
+  <form method="post" action="/c/{{ c.slug }}/comunicados/{{ k.id }}/estado" onsubmit="return confirm('¿Eliminar este borrador?')"><input type="hidden" name="accion" value="eliminar"><button class="boton sec" type="submit">Eliminar borrador</button></form>
+  {% elif k.estado == 'Publicado' %}
+  <a class="boton" href="/c/{{ c.slug }}/comunicados/{{ k.id }}/cartelera" target="_blank">Imprimir para cartelera</a>
+  <form method="post" action="/c/{{ c.slug }}/comunicados/{{ k.id }}/estado" onsubmit="return confirm('Los residentes dejarán de verlo. ¿Archivar?')"><input type="hidden" name="accion" value="archivar"><button class="boton sec" type="submit">Archivar</button></form>
+  {% endif %}
+  <a href="/c/{{ c.slug }}/comunicados">Volver a la lista</a>
+</div>
+
+{% if k.requiere_acuse and k.estado == 'Publicado' %}
+<section>
+  <h2>Faltan por confirmar ({{ pendientes|length }})</h2>
+  {% if pendientes %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Apto</th><th>Propietario</th></tr></thead>
+    <tbody>{% for p in pendientes %}<tr><td class="apto">{{ p.codigo }}</td><td>{{ p.nombre|nombre }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">Todos los destinatarios confirmaron.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

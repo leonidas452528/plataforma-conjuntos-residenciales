@@ -1,0 +1,7 @@
+<nav class="tabs" aria-label="Secciones de mantenimiento">
+  <a href="/c/{{ c.slug }}/mantenimiento"{% if tab == 'panel' %} aria-current="page"{% endif %}>Panel</a>
+  <a href="/c/{{ c.slug }}/mantenimiento/cronograma"{% if tab == 'cronograma' %} aria-current="page"{% endif %}>Cronograma</a>
+  <a href="/c/{{ c.slug }}/mantenimiento/ordenes"{% if tab == 'ordenes' %} aria-current="page"{% endif %}>Órdenes de servicio</a>
+  <a href="/c/{{ c.slug }}/mantenimiento/monitoreos"{% if tab == 'monitoreos' %} aria-current="page"{% endif %}>Monitoreo</a>
+  <a href="/c/{{ c.slug }}/mantenimiento/catalogos"{% if tab == 'catalogos' %} aria-current="page"{% endif %}>Catálogos</a>
+</nav>

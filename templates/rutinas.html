@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Rutinas · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Rutinas de aseo, seguridad y mantenimiento</h1>
+  <span><a class="boton sec" href="/c/{{ c.slug }}/rutinas/ejecutar">Ejecutar una rutina</a>
+  <a class="boton" href="/c/{{ c.slug }}/rutinas/nueva">Nueva rutina</a></span></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="estado">
+  {% for k, t in [('hoy', 'cumplido hoy'), ('semana', 'cumplido en los últimos 7 días'), ('mes', 'cumplido en los últimos 30 días')] %}
+  <div><dt>{{ t }}{% if total[k].esperados %} ({{ total[k].hechos }} de {{ total[k].esperados }} puntos){% endif %}</dt>
+    <dd>{{ total[k].pct ~ ' %' if total[k].pct is not none else '—' }}</dd></div>
+  {% endfor %}
+</dl>
+<p class="nota-pagina">Se cuenta un punto cumplido por período de cada rutina (por día si es diaria, por semana si es semanal). La hora que cuenta es la de la ronda, no la del envío.</p>
+{% if rutinas %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Rutina</th><th>Sector</th><th>Periodicidad</th><th class="num">Puntos</th><th class="num">Hoy</th><th class="num">7 días</th><th class="num">30 días</th></tr></thead>
+  <tbody>{% for r in rutinas %}
+    <tr><td><a href="/c/{{ c.slug }}/rutinas/{{ r.codigo }}">{{ r.nombre }}</a>{% if not r.activa %}<small>Desactivada</small>{% endif %}</td>
+      <td>{{ r.sector }}</td><td>{{ r.periodicidad }}</td><td class="num">{{ r.puntos|length }}</td>
+      <td class="num">{% if r.activa %}{{ r.hoy_hechos }}/{{ r.puntos|length }}{% endif %}</td>
+      <td class="num">{{ (r.cumpl.semana.pct ~ ' %') if r.cumpl and r.cumpl.semana.pct is not none else '—' }}</td>
+      <td class="num">{{ (r.cumpl.mes.pct ~ ' %') if r.cumpl and r.cumpl.mes.pct is not none else '—' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vacio">Aún no hay rutinas. Crea la primera con sus puntos de control (por ejemplo "Piso 10 - Escalera B") para que los operarios la registren desde el teléfono.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Comprobantes · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Comprobantes de pago</h1></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<nav class="chips" aria-label="Estado">
+  {% for e in ['Pendiente', 'Verificado', 'Rechazado'] %}
+  <a href="/c/{{ c.slug }}/comprobantes?estado={{ e }}"{% if e == estado %} aria-current="true"{% endif %}>{{ e }} ({{ cuentas.get(e, 0) }})</a>
+  {% endfor %}
+</nav>
+{% if not lista %}
+<p class="vacio">No hay comprobantes {{ estado|lower }}s.</p>
+{% else %}
+<div class="scroll">
+  <table class="libro">
+    <thead><tr><th>Recibido</th><th>Apto</th><th>Propietario</th><th class="num">Valor</th><th>Fecha del pago</th><th>Referencia</th><th></th></tr></thead>
+    <tbody>
+      {% for k in lista %}
+      <tr>
+        <td>{{ k.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="apto">{{ k.codigo }}</td>
+        <td>{{ k.propietario|nombre }}</td>
+        <td class="num">{{ k.valor|cop }}</td>
+        <td>{{ k.fecha_pago.strftime('%d/%m/%Y') }}</td>
+        <td>{{ k.referencia or '' }}</td>
+        <td><a href="/c/{{ c.slug }}/comprobantes/{{ k.id }}">Revisar</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

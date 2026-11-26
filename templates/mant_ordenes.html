@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Órdenes de servicio · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Órdenes de servicio</h1><a class="boton" href="/c/{{ c.slug }}/mantenimiento/reporte">Reportar un daño</a></header>
+{% set tab = 'ordenes' %}{% include "_mant_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<nav class="chips" aria-label="Estado">
+  <a href="/c/{{ c.slug }}/mantenimiento/ordenes"{% if not estado %} aria-current="true"{% endif %}>Todas</a>
+  {% for e in ['Abierta', 'En ejecución', 'Cerrada', 'Cancelada'] %}<a href="/c/{{ c.slug }}/mantenimiento/ordenes?estado={{ e|urlencode }}"{% if e == estado %} aria-current="true"{% endif %}>{{ e }}</a>{% endfor %}
+</nav>
+{% if lista %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Orden</th><th>Equipo</th><th>Motivo</th><th>Prioridad</th><th>Solicitada</th><th>Plazo</th><th>Estado</th></tr></thead>
+  <tbody>{% for o in lista %}
+    <tr><td class="apto"><a href="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}">{{ o.codigo }}</a></td><td class="apto">{{ o.equipo }}</td><td>{{ o.motivo|truncate(80) }}<small>{{ o.destinatario or '' }}</small></td>
+      <td>{% if o.prioridad == 'Muy Alta' and o.estado in ['Abierta', 'En ejecución'] %}<span class="sello">Muy alta</span>{% else %}{{ o.prioridad }}{% endif %}</td>
+      <td>{{ o.fecha_solicitud.strftime('%d/%m/%Y') }}</td>
+      <td>{{ o.plazo_ejecucion.strftime('%d/%m/%Y') if o.plazo_ejecucion else '—' }}{% if o.plazo_ejecucion and o.plazo_ejecucion < hoy and o.estado in ['Abierta', 'En ejecución'] %}<small class="falla">vencido</small>{% endif %}</td>
+      <td>{{ o.estado }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vacio">No hay órdenes de servicio.</p>{% endif %}
+{% endblock %}

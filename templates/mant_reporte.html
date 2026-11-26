@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Reporte de mantenimiento · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Reportar un daño u observación</h1></header>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if paso == 1 %}
+<p class="nota-pagina">Cuenta lo que se observó. La plataforma sugiere si basta con vigilarlo (monitoreo) o si requiere reparación o cambio (orden de servicio); tú decides.</p>
+<form method="post" class="formulario ancho">
+  <label>Equipo <select name="equipo" required><option value="">Elige…</option>{% for e in equipos %}<option value="{{ e.codigo }}"{% if e.codigo == equipo %} selected{% endif %}>{{ e.codigo }} — {{ e.tipo }}{% if e.ubicacion %} ({{ e.ubicacion }}){% endif %}</option>{% endfor %}</select></label>
+  <label>Qué se observó <textarea name="texto" rows="6" maxlength="3000" required>{{ texto }}</textarea></label>
+  <div class="acciones"><button class="boton" type="submit">Continuar</button><a href="/c/{{ c.slug }}/mantenimiento">Cancelar</a></div>
+</form>
+{% else %}
+<p class="nota-pagina">Equipo <strong>{{ e.codigo }}</strong> ({{ e.tipo }}). Lo reportado:</p>
+<p class="texto">{{ texto }}</p>
+<p class="aviso" role="note">Sugerencia: {% if sugerido == 'orden' %}<strong>orden de servicio</strong>, porque habla de reparar, cambiar o una falla.{% else %}<strong>monitoreo</strong>, porque parece una observación sin reparación.{% endif %} Puedes cambiarla abajo.</p>
+<form method="post" action="/c/{{ c.slug }}/mantenimiento/reporte/crear" class="formulario ancho">
+  <input type="hidden" name="equipo" value="{{ e.codigo }}"><input type="hidden" name="texto" value="{{ texto }}">
+  <fieldset class="opciones"><legend>¿Qué se hace con este reporte?</legend>
+    <label class="opcion"><input type="radio" name="camino" value="orden"{% if sugerido == 'orden' %} checked{% endif %}><span><strong>Crear una orden de servicio</strong><small>Hay que reparar, cambiar una pieza o reponer algo.</small></span></label>
+    <label class="opcion"><input type="radio" name="camino" value="monitoreo"{% if sugerido != 'orden' %} checked{% endif %}><span><strong>Abrir un monitoreo</strong><small>Solo hay que vigilarlo y anotar cómo evoluciona.</small></span></label>
+  </fieldset>
+  <label>Motivo (título corto) <input type="text" name="motivo" maxlength="200"></label>
+  <h2>Si es orden de servicio</h2>
+  <div class="par">
+    <label>Proveedor sugerido <select name="proveedor_id"><option value="">Sin asignar</option>
+      {% for p in provs %}<option value="{{ p.id }}" selected>{{ p.nombre }} ({{ p.tipo_servicio }})</option>{% endfor %}
+      {% for p in todos_provs %}{% if p.id not in provs|map(attribute='id')|list %}<option value="{{ p.id }}">{{ p.nombre }} ({{ p.tipo_servicio }})</option>{% endif %}{% endfor %}</select>
+      {% if not provs %}<small>No hay un proveedor con contrato vigente para este tipo de equipo.</small>{% endif %}</label>
+    <label>Plazo de ejecución <input type="date" name="plazo"></label>
+  </div>
+  <label>Condición que define la prioridad <select name="prioridad_id">{% for p in prio %}<option value="{{ p.id }}"{% if p.id == sug_prio %} selected{% endif %}>{{ p.nivel }}: {{ p.condicion|truncate(90) }}</option>{% endfor %}</select></label>
+  <label>Puntos o requisitos de la orden <textarea name="puntos" rows="3" maxlength="1000"></textarea></label>
+  <h2>Si es monitoreo</h2>
+  <label>Cada cuánto se revisa <select name="periodicidad"><option>Diaria</option><option selected>Semanal</option><option>Quincenal</option><option>Mensual</option></select></label>
+  <div class="acciones"><button class="boton" type="submit">Crear</button><a href="/c/{{ c.slug }}/mantenimiento/reporte">Volver</a></div>
+</form>
+{% endif %}
+{% endblock %}

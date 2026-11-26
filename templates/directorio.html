@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titulo %}Directorio · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Directorio de propietarios y residentes</h1>
+  <a class="boton" href="/c/{{ c.slug }}/directorio.xlsx">Descargar Excel</a>
+</header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="estado">
+  <div><dt>de {{ kpi.unidades }} apartamentos están registrados</dt><dd>{{ kpi.registrados }}</dd></div>
+  <div><dt>tienen correo</dt><dd>{{ kpi.con_correo }}</dd></div>
+  <div><dt>con código del portal</dt><dd>{{ kpi.con_clave }}</dd></div>
+  <div class="alerta"><dt>nombre del registro ≠ lista de cartera</dt><dd>{{ kpi.nombres_distintos }}</dd></div>
+</dl>
+<form method="get" class="filtros">
+  <input type="search" name="q" value="{{ q }}" placeholder="Apto, nombre, correo o documento">
+  <select name="torre"><option value="">Todas las torres</option>{% for t in torres %}<option value="{{ t }}"{% if t == torre %} selected{% endif %}>Torre {{ t }}</option>{% endfor %}</select>
+  <select name="estado"><option value="">Todos</option><option value="con"{% if estado == 'con' %} selected{% endif %}>Registrados</option><option value="sin"{% if estado == 'sin' %} selected{% endif %}>Sin registro</option></select>
+  <button class="boton sec" type="submit">Filtrar</button>
+</form>
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Apto</th><th>Nombres</th><th>Apellidos</th><th>Documento</th><th>Correo</th><th>Teléfono</th><th>Registro</th><th>Reside</th><th>Residentes</th><th>Portal</th><th class="num">Saldo</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+  <tr>
+    <td class="apto"><a href="/c/{{ c.slug }}/registros/unidad/{{ f.apto }}">{{ f.apto }}</a></td>
+    <td>{{ f.nombres }}</td><td>{{ f.apellidos }}</td><td>{{ f.tipo_doc }} {{ f.documento }}</td>
+    <td>{{ f.correo }}</td><td>{{ f.telefono or f.whatsapp }}</td>
+    <td>{% if f.registrado %}{{ f.fecha_registro.astimezone().strftime('%d/%m/%Y') }}{% else %}<span class="aparte">sin registro</span>{% endif %}</td>
+    <td>{{ f.reside }}</td>
+    <td>{% if f.res %}{{ f.res.personas|length }}{% else %}—{% endif %}</td>
+    <td>{% if f.ultimo_ingreso %}ingresó {{ f.ultimo_ingreso.astimezone().strftime('%d/%m') }}{% elif f.clave_emitida %}con código{% else %}—{% endif %}</td>
+    <td class="num">{% if f.saldo is not none %}{{ f.saldo|cop }}{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="11" class="vacio">Ningún apartamento coincide con el filtro.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if total > 400 %}<p class="pie">Se muestran 400 de {{ total }}; usa el filtro o descarga el Excel.</p>{% endif %}
+
+<section>
+  <h2>Copia en tu Drive</h2>
+  <p>El mismo libro (propietarios, residentes, vehículos, mascotas, <em>Cartera_base</em> y <em>Conciliacion</em>) se guarda en tu Google Drive, carpeta «Directorio residentes (privado)», y se actualiza solo con cada registro nuevo y cada noche.</p>
+  <form method="post" action="/c/{{ c.slug }}/directorio/drive"><button class="boton sec" type="submit">Actualizar la copia de Drive ahora</button></form>
+  <p class="pie">Contiene datos personales: el archivo queda en tu cuenta de Drive; no lo compartas.</p>
+</section>
+{% endblock %}

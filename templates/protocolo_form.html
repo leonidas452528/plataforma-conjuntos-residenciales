@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo protocolo · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Nuevo protocolo</h1></header>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="formulario ancho">
+  <label>Nombre <input type="text" name="nombre" value="{{ f.nombre or '' }}" maxlength="120" required placeholder="Mudanzas"></label>
+  <fieldset class="opciones"><legend>Tipo</legend>
+    <label class="opcion"><input type="radio" name="tipo" value="Simple"{% if f.tipo != 'Con_Aprobacion_Antes_Despues' %} checked{% endif %}><span><strong>Simple</strong><small>Un solo checklist por ejecución.</small></span></label>
+    <label class="opcion"><input type="radio" name="tipo" value="Con_Aprobacion_Antes_Despues"{% if f.tipo == 'Con_Aprobacion_Antes_Despues' %} checked{% endif %}><span><strong>Con aprobación, antes y después</strong><small>Solicitud, aprobación, checklist antes del evento y después, con comparación automática.</small></span></label>
+  </fieldset>
+  <div class="par">
+    <label>Periodicidad <input type="text" name="periodicidad" value="{{ f.periodicidad or '' }}" placeholder="Por evento, diaria…"></label>
+    <label>Días de anticipación para solicitarlo <input type="number" name="dias_anticipacion" min="0" max="90" value="{{ f.dias_anticipacion or 0 }}"></label>
+  </div>
+  <label>Ítems del checklist (uno por línea) <textarea name="checklist" rows="8" required>{{ f.checklist or '' }}</textarea>
+    <small>Para mudanzas: las zonas comunes que se revisan antes y después (ascensor, pasillos, escaleras…).</small></label>
+  <div class="acciones"><button class="boton" type="submit">Crear protocolo</button><a href="/c/{{ c.slug }}/protocolos">Cancelar</a></div>
+</form>
+{% endblock %}

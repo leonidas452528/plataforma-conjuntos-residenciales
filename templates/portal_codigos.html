@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Códigos de acceso · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Códigos de acceso</h1>
+  <button class="boton" type="button" onclick="window.print()">Imprimir</button>
+</header>
+<p class="aviso desactualizada" role="note"><strong>Esta es la única vez que se muestran.</strong> Imprímelos o guárdalos ahora; si se pierden, hay que generar uno nuevo para esa unidad.</p>
+<p class="nota-pagina">Cada residente ingresa en {{ url }} con su número de apartamento y su código.</p>
+<div class="scroll">
+  <table class="libro">
+    <thead><tr><th>Torre</th><th>Apto</th><th>Propietario</th><th>Código</th></tr></thead>
+    <tbody>
+      {% for t in tarjetas %}
+      <tr><td>{{ t.torre }}</td><td class="apto">{{ t.apto }}</td><td>{{ t.nombre|nombre }}</td><td class="apto">{{ t.codigo }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="pie"><a href="/c/{{ c.slug }}/portal">Volver</a></p>
+{% endblock %}

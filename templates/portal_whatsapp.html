@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Enviar por WhatsApp · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Código del apartamento {{ apto }}</h1></header>
+<p class="aviso" role="note">Este código se muestra <strong>una sola vez</strong>. Pulsa el botón: se abre WhatsApp con el mensaje ya escrito para {{ nombre|nombre or 'el propietario' }}; solo falta enviarlo.</p>
+<p class="apto" style="font-size:2rem">{{ codigo }}</p>
+<div class="acciones"><a class="boton" href="{{ wa }}" target="_blank" rel="noopener">Abrir WhatsApp con el mensaje</a>
+<a class="boton sec" href="/c/{{ c.slug }}/portal/solicitudes">Volver a las solicitudes</a></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Ejecutar rutinas · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Rutinas de hoy</h1><span class="periodo">{{ hoy.strftime('%d/%m/%Y') }}</span></header>
+{% if rutinas %}
+<ul class="tarjetas-rutina">
+  {% for r in rutinas %}
+  <li><a href="/c/{{ c.slug }}/rutinas/ejecutar/{{ r.codigo }}"><strong>{{ r.nombre }}</strong>
+    <span>{{ r.sector }} · {{ r.periodicidad }}</span>
+    <span class="{{ 'ok' if r.hoy == r.puntos|length else 'pend' }}">{{ r.hoy }} de {{ r.puntos|length }} puntos hoy</span></a></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="vacio">No hay rutinas activas. La administración debe crearlas primero.</p>{% endif %}
+{% endblock %}

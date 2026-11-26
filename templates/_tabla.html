@@ -1,0 +1,49 @@
+{% if not periodo %}
+<p class="vacio">Este conjunto todavía no tiene cartera cargada.</p>
+{% else %}
+<div class="scroll">
+  <table class="libro">
+    <thead>
+      <tr>
+        <th>Apto</th><th>Propietario</th>
+        <th class="num">Administración</th><th class="num">Intereses</th><th class="num">Otros</th>
+        <th class="num">Saldo</th><th><span class="oculto">Estado</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in filas %}
+      <tr>
+        <td class="apto">{{ f.codigo }}</td>
+        <td>{{ f.nombre|nombre or 'Sin propietario registrado' }}<small>{{ f.correo or 'sin correo' }}</small></td>
+        <td class="num">{{ f.admon|cop }}</td>
+        <td class="num">{{ f.intereses|cop }}</td>
+        <td class="num">{{ f.otros|cop }}</td>
+        <td class="num{% if f.saldo < 0 %} favor{% endif %}">{{ f.saldo|cop }}</td>
+        <td>{% if f.saldo >= c.umbral_mora %}<span class="sello">En mora</span>{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="vacio">Ninguna unidad coincide con estos filtros.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th colspan="5" scope="row">{{ n }} {{ 'unidad' if n == 1 else 'unidades' }} con este filtro</th>
+        <td class="num">{{ total|cop }}</td><td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+{% if paginas > 1 %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pag > 1 %}
+  {% set ir = request.url.include_query_params(pag=pag - 1) %}
+  <a href="{{ ir }}" hx-get="{{ ir }}" hx-target="#tabla" hx-push-url="true">Anterior</a>
+  {% endif %}
+  <span>Página {{ pag }} de {{ paginas }}</span>
+  {% if pag < paginas %}
+  {% set ir = request.url.include_query_params(pag=pag + 1) %}
+  <a href="{{ ir }}" hx-get="{{ ir }}" hx-target="#tabla" hx-push-url="true">Siguiente</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endif %}

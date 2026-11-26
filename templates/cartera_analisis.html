@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titulo %}Análisis de cartera · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Cartera{% if periodo %} de {{ periodo|mes }}{% endif %}</h1>
+  {% if periodos|length > 1 %}
+  <form method="get" class="periodo"><label>Corte
+    <select name="periodo" onchange="this.form.submit()">{% for p in periodos %}<option value="{{ p.isoformat() }}"{% if p == periodo %} selected{% endif %}>{{ p|mes }}</option>{% endfor %}</select>
+  </label></form>
+  {% endif %}
+</header>
+{% set tab = 'analisis' %}{% include "_cartera_tabs.html" %}
+
+{% if not periodo %}
+<p class="vacio">Todavía no hay cartera cargada. Sube el primer Excel desde «Cargar Excel» y aquí aparecerá el análisis.</p>
+{% else %}
+<dl class="estado">
+  <div><dt>por cobrar</dt><dd>{{ kpi.por_cobrar|cop }}</dd></div>
+  <div class="alerta"><dt>{{ pct_mora }} % de los apartamentos, suman {{ kpi.mora_valor|cop }}</dt><dd>{{ kpi.en_mora }} en mora</dd></div>
+  <div><dt>{{ pct_deuda }} % de los apartamentos debe algo</dt><dd>{{ kpi.con_deuda }} con saldo</dd></div>
+  {% if recaudo %}<div><dt>recaudado en el mes</dt><dd>{{ recaudo|cop }}</dd></div>{% endif %}
+</dl>
+
+<div class="dos">
+  <section>
+    <h2>Qué tan concentrada está</h2>
+    <p>Los <strong>10 saldos más altos</strong> suman el <strong>{{ concentracion }} %</strong> de lo que se debe.</p>
+    <p>Entre los {{ kpi.en_mora }} en mora, el saldo típico (mediana) es <strong>{{ kpi.mediana_mora|cop }}</strong> y el promedio, {{ kpi.promedio_mora|cop }}.</p>
+    <p>{{ kpi.al_dia }} apartamentos están al día o con saldo a favor ({{ kpi.a_favor|cop }} en anticipos).</p>
+  </section>
+  <section>
+    <h2>Cómo se mueve frente al corte anterior</h2>
+    {% if cambios %}
+    <p>Frente a {{ previo|mes }}:</p>
+    <ul class="lista-simple">
+      <li><strong>{{ cambios.suben }}</strong> apartamentos subieron su saldo y <strong>{{ cambios.bajan }}</strong> lo bajaron.</li>
+      <li><strong>{{ cambios.entran_mora }}</strong> entraron en mora y <strong>{{ cambios.salen_mora }}</strong> salieron.</li>
+      <li>La cartera por cobrar {{ 'subió' if cambios.variacion > 0 else 'bajó' }} {{ cambios.variacion|abs|cop }}.</li>
+    </ul>
+    {% else %}
+    <p class="vacio">Con un segundo corte cargado verás aquí quién entró y quién salió de la mora.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section>
+  <h2>Evolución de la cartera por cobrar</h2>
+  {% if serie|length > 1 %}
+  <div class="columnas" role="img" aria-label="Cartera por cobrar mes a mes">
+    {% for p, v, fuente in serie %}
+    <div class="col"><span class="cifra-col">{{ (v / 1000000)|round(1) }} M</span>
+      <span class="barra-v" style="height: {{ (v / max_serie * 100)|round(1) }}%"></span>
+      <span class="eje">{{ p.strftime('%m/%y') }}</span></div>
+    {% endfor %}
+  </div>
+  <p class="nota-pagina">Millones de pesos. Fuente: {{ serie|map(attribute=2)|unique|join(' y ') }}.</p>
+  {% if serie|length > 2 %}{% set ult = serie[-1][1] %}{% set pen = serie[-2][1] %}
+  {% if pen and (ult / pen) > 1.4 %}<p class="aviso desactualizada" role="note">El último mes casi duplica al anterior ({{ ((ult / pen - 1) * 100)|round|int }} % más). Conviene confirmar con la contadora si incluye más de una cuota o si hay un error en el archivo antes de usar esa cifra.</p>{% endif %}
+  {% endif %}
+  {% else %}<p class="vacio">Con dos cortes o más verás aquí la tendencia.</p>{% endif %}
+  {% if nota_corte %}<p class="aviso" role="note">El corte cargado ({{ nota_corte[0]|mes }}) tiene exactamente el mismo total que {{ nota_corte[1]|mes }} en el informe de la contadora. Confirma a qué mes corresponde de verdad.</p>{% endif %}
+</section>
+
+<div class="dos">
+  <section>
+    <h2>Cuánto debe cada apartamento</h2>
+    <table class="barras">
+      {% for g in rangos %}
+      <tr><th scope="row">{{ g.nombre }}</th>
+        <td class="pista"><span class="barra" style="width: {{ (g.n / max_rango * 100)|round(1) }}%"></span></td>
+        <td class="num">{{ g.n }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="nota-pagina">Cantidad de apartamentos en cada rango de saldo.</p>
+  </section>
+  <section>
+    <h2>Por torre</h2>
+    <table class="barras">
+      {% for t in torres %}
+      <tr><th scope="row">Torre {{ t.torre }}</th>
+        <td class="pista"><span class="barra" style="width: {{ (t.por_cobrar / max_torre * 100)|round(1) }}%"></span></td>
+        <td class="num">{{ t.por_cobrar|cop }}</td>
+        <td class="aparte">{{ t.en_mora }} en mora de {{ t.unidades }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

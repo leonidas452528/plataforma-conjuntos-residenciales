@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Estado de la cartera · {{ c.nombre }}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="cartelera">
+<div class="barra-impresion">
+  <button class="boton" type="button" onclick="window.print()">Imprimir o guardar como PDF</button>
+  <span>Tamaño carta, en vertical.</span>
+</div>
+<article class="hoja">
+  <header>
+    {% if c.logo %}<img class="logo-cartelera" src="/logo/{{ c.slug }}" alt="">{% endif %}
+    <div>
+      <h1>Estado de la cartera</h1>
+      <p class="conjunto">{{ c.nombre }}</p>
+      <p class="corte">Cartera con corte a <strong>{{ periodo|mes }}</strong>. Publicado el {{ hoy.strftime('%d/%m/%Y') }}.</p>
+    </div>
+  </header>
+
+  <div class="cifras">
+    <div><span class="cifra-grande">{{ kpi.por_cobrar|cop }}</span><span>pendiente de pago por los propietarios</span></div>
+    <div><span class="cifra-grande">{{ pct_deuda }} %</span><span>de los apartamentos tiene algún saldo ({{ kpi.con_deuda }} de {{ kpi.unidades }})</span></div>
+    <div><span class="cifra-grande">{{ kpi.en_mora }}</span><span>apartamentos con un saldo de {{ c.umbral_mora|cop }} o más</span></div>
+    {% if recaudo %}<div><span class="cifra-grande">{{ recaudo|cop }}</span><span>recaudado en el mes</span></div>{% endif %}
+  </div>
+
+  <p class="mensaje">{{ mensaje }}</p>
+
+  <h2>Por torre</h2>
+  <table class="tabla-cartelera">
+    <thead><tr><th>Torre</th><th>Apartamentos</th><th>Con saldo</th><th>Con saldo alto</th><th class="num">Pendiente</th></tr></thead>
+    <tbody>
+      {% for t in torres %}<tr><td>Torre {{ t.torre }}</td><td>{{ t.unidades }}</td><td>{{ t.con_deuda }}</td><td>{{ t.en_mora }}</td><td class="num">{{ t.por_cobrar|cop }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  {% if tipo == 'apartamentos' %}
+  <h2>Apartamentos con saldo pendiente</h2>
+  <p class="nota-cartelera">Saldos de {{ minimo|cop }} o más, con corte a {{ periodo|mes }}.</p>
+  <ul class="listado-aptos">
+    {% for f in lista %}<li><span class="apto">{{ f.codigo }}</span><span class="num">{{ f.saldo|cop }}</span></li>{% endfor %}
+  </ul>
+  {% else %}
+  <h2>Cuántos apartamentos hay en cada rango</h2>
+  <table class="tabla-cartelera">
+    <tbody>{% for g in rangos %}<tr><td>{{ g.nombre }}</td><td class="num">{{ g.n }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+
+  <footer>
+    <p>Si ya realizaste el pago, presenta tu comprobante en la administración para actualizar tu estado.</p>
+    <p>Los saldos corresponden al corte indicado y pueden no incluir pagos posteriores.</p>
+  </footer>
+</article>
+</body>
+</html>

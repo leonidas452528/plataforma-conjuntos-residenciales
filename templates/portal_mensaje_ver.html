@@ -1,0 +1,21 @@
+{% extends "portal_base.html" %}
+{% block titulo %}{{ q.radicado }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ q.asunto }}</h1>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Radicado</dt><dd class="apto">{{ q.radicado }}</dd></div>
+  <div><dt>Tipo</dt><dd>{{ q.tipo }}</dd></div>
+  <div><dt>Enviado</dt><dd>{{ q.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</dd></div>
+  <div><dt>Estado</dt><dd>{{ q.estado }}</dd></div>
+  {% if q.fecha_limite and q.estado != 'Resuelta' %}<div><dt>Respuesta antes del</dt><dd>{{ q.fecha_limite.astimezone().strftime('%d/%m/%Y') }}</dd></div>{% endif %}
+</dl>
+<section><h2>Tu mensaje</h2><p class="texto">{{ q.descripcion }}</p>
+  {% if q.adjunto %}<p><a href="/r/{{ c.slug }}/archivo/mensaje/{{ q.radicado }}" target="_blank" rel="noopener">Ver el archivo que adjuntaste</a></p>{% endif %}
+</section>
+<section><h2>Respuesta de la administración</h2>
+  {% if q.respuesta %}<p class="texto">{{ q.respuesta }}</p>
+  {% else %}<p class="vacio">Todavía no hay respuesta. La administración ya recibió tu mensaje.</p>{% endif %}
+</section>
+<p><a href="/r/{{ c.slug }}/inicio">Volver a mi unidad</a></p>
+{% endblock %}

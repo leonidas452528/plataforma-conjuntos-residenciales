@@ -1,0 +1,28 @@
+{% extends "portal_base.html" %}
+{% block titulo %}Mi registro · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>Mi registro</h1>
+<p class="nota-pagina">Mantén al día los datos de tu inmueble. Cada actualización queda registrada con tu firma.</p>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if not politica %}
+<p class="aviso desactualizada" role="note">La administración aún no ha publicado la política de tratamiento de datos personales, así que por ahora no se puede registrar información. Vuelve a intentarlo pronto.</p>
+{% else %}
+<div class="dos">
+  <section><h2>Propietario</h2>
+    {% if prop %}<p>Registro vigente del {{ prop.creado.astimezone().strftime('%d/%m/%Y') }}.</p>
+    <p><a href="/r/{{ c.slug }}/registro-pdf/{{ prop.radicado }}">Descargar constancia (PDF)</a></p>
+    <a class="boton sec" href="/r/{{ c.slug }}/registro/propietario">Actualizar mis datos</a>
+    {% else %}<p class="vacio">Aún no hay registro de propietario de este apartamento.</p>
+    <a class="boton" href="/r/{{ c.slug }}/registro/propietario">Registrar propietario</a>{% endif %}
+  </section>
+  <section><h2>Residentes</h2>
+    {% if res %}<p>Registro vigente del {{ res.creado.astimezone().strftime('%d/%m/%Y') }}.</p>
+    <p><a href="/r/{{ c.slug }}/registro-pdf/{{ res.radicado }}">Descargar constancia (PDF)</a></p>
+    <a class="boton sec" href="/r/{{ c.slug }}/registro/residente">Actualizar mis datos</a>
+    {% else %}<p class="vacio">Aún no hay registro de residentes de este apartamento.</p>
+    <a class="boton" href="/r/{{ c.slug }}/registro/residente">Registrar residentes</a>{% endif %}
+  </section>
+</div>
+{% endif %}
+<p><a href="/r/{{ c.slug }}/inicio">Volver a mi unidad</a></p>
+{% endblock %}

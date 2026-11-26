@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Protocolos · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Controles y protocolos</h1><a class="boton" href="/c/{{ c.slug }}/protocolos/nuevo">Nuevo protocolo</a></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<section><h2>Protocolos</h2>
+{% if prots %}<div class="scroll"><table class="libro">
+  <thead><tr><th>Protocolo</th><th>Tipo</th><th class="num">Ítems</th><th>Anticipación</th><th></th></tr></thead>
+  <tbody>{% for p in prots %}<tr><td>{{ p.nombre }}<small>{{ p.codigo }}</small></td>
+    <td>{{ 'Con aprobación, antes y después' if p.tipo == 'Con_Aprobacion_Antes_Despues' else 'Simple' }}</td>
+    <td class="num">{{ p.checklist|length }}</td><td>{{ p.dias_anticipacion }} días</td>
+    <td><a href="/c/{{ c.slug }}/protocolos/{{ p.codigo }}/solicitar">Registrar solicitud</a></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vacio">Aún no hay protocolos. Crea el primero (mudanzas, ingreso de mascotas, uso del salón social…) con su checklist.</p>{% endif %}</section>
+<section><h2>Controles</h2>
+{% if ctrl %}<div class="scroll"><table class="libro">
+  <thead><tr><th>Control</th><th>Protocolo</th><th>Apto</th><th>Fecha</th><th>Fase</th><th>Resultado</th></tr></thead>
+  <tbody>{% for k in ctrl %}<tr>
+    <td class="apto"><a href="/c/{{ c.slug }}/controles/{{ k.codigo }}">{{ k.codigo }}</a></td><td>{{ k.protocolo }}</td>
+    <td class="apto">{{ k.unidad or '—' }}</td><td>{{ k.fecha_programada.strftime('%d/%m/%Y') }}</td>
+    <td>{{ k.fase|replace('_', ' ') }}{% if k.aprobacion == 'Pendiente' %}<small class="falla">por aprobar</small>{% elif k.aprobacion == 'Rechazado' %}<small>rechazado</small>{% endif %}</td>
+    <td>{% if k.fase == 'Cerrado' and k.aprobacion != 'Rechazado' %}{% if k.danos %}<span class="falla">{{ k.danos|length }} daños</span>{% else %}Sin novedades{% endif %}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="vacio">Aún no hay controles registrados.</p>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Registros · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Registro de propietarios y residentes</h1>
+  <a class="boton" href="/c/{{ c.slug }}/registros/nuevo?tipo=propietario">Registrar en oficina</a>
+</header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if not politica %}
+<p class="aviso desactualizada" role="note"><strong>Falta publicar la política de tratamiento de datos personales.</strong> Sin ella no se puede registrar a nadie: la firma del residente no tendría qué autorizar. <a href="/c/{{ c.slug }}/registros/politica">Redactarla y publicarla</a>.</p>
+{% endif %}
+
+<dl class="estado">
+  <div><dt>de {{ kpi.unidades }} apartamentos tienen propietario registrado</dt><dd>{{ kpi.propietarios }} ({{ (kpi.propietarios * 100 / (kpi.unidades or 1))|round|int }} %)</dd></div>
+  <div><dt>tienen residentes registrados</dt><dd>{{ kpi.residentes }} ({{ (kpi.residentes * 100 / (kpi.unidades or 1))|round|int }} %)</dd></div>
+  <div><dt>visitas con aceptación de datos</dt><dd>{{ kpi.visitas }}</dd></div>
+</dl>
+
+<div class="dos">
+  <section>
+    <h2>Avance por torre</h2>
+    <table class="barras">
+      {% for t in torres %}
+      <tr><th scope="row">Torre {{ t.torre }}</th>
+        <td class="pista"><span class="barra" style="width: {{ (t.con_registro * 100 / (t.unidades or 1))|round(1) }}%"></span></td>
+        <td class="num">{{ t.con_registro }} de {{ t.unidades }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section>
+    <h2>Pendientes</h2>
+    <p>{{ kpi.pendientes }} {{ 'constancia' if kpi.pendientes == 1 else 'constancias' }} sin enviar por correo; {{ kpi.sin_confirmar }} enviadas sin confirmación de recepción.</p>
+    {% if kpi.pendientes %}<form method="post" action="/c/{{ c.slug }}/registros/reintentar"><button class="boton sec" type="submit">Reintentar envíos pendientes</button></form>{% endif %}
+    <p><a href="/c/{{ c.slug }}/registros/asamblea">Listado de propietarios para asamblea</a><br>
+       <a href="/c/{{ c.slug }}/visitantes">Listado de visitantes</a> · <a href="/c/{{ c.slug }}/visitantes/nuevo">Registrar visitante</a><br>
+       <a href="/c/{{ c.slug }}/registros/politica">Política de tratamiento de datos</a></p>
+  </section>
+</div>
+
+<section>
+  <h2>Últimos registros</h2>
+  <nav class="chips" aria-label="Filtrar por tipo">
+    <a href="/c/{{ c.slug }}/registros"{% if not tipo %} aria-current="true"{% endif %}>Todos</a>
+    <a href="/c/{{ c.slug }}/registros?tipo=propietario"{% if tipo == 'propietario' %} aria-current="true"{% endif %}>Propietarios</a>
+    <a href="/c/{{ c.slug }}/registros?tipo=residente"{% if tipo == 'residente' %} aria-current="true"{% endif %}>Residentes</a>
+    <a href="/c/{{ c.slug }}/registros?tipo=dp"{% if tipo == 'dp' %} aria-current="true"{% endif %}>Visitantes</a>
+  </nav>
+  {% if lista %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Radicado</th><th>Apto</th><th>Tipo</th><th>Firmó</th><th>Fecha</th><th>Vigencia</th><th>Correo</th></tr></thead>
+    <tbody>
+      {% for r in lista %}
+      <tr>
+        <td class="apto"><a href="/c/{{ c.slug }}/registros/{{ r.radicado }}">{{ r.radicado }}</a></td>
+        <td class="apto"><a href="/c/{{ c.slug }}/registros/unidad/{{ r.codigo }}">{{ r.codigo }}</a></td>
+        <td>{{ {'propietario': 'Propietario', 'residente': 'Residentes', 'dp': 'Visitante'}[r.tipo] }}<small>{{ r.canal }}</small></td>
+        <td>{{ r.nombre|nombre }}</td>
+        <td>{{ r.creado.astimezone().strftime('%d/%m/%Y') }}</td>
+        <td>{% if r.tipo == 'dp' %}—{% elif r.vigente %}Vigente{% else %}Historial{% endif %}</td>
+        <td>{{ r.estado_envio }}{% if r.confirmado %}<small>confirmó el {{ r.confirmado.astimezone().strftime('%d/%m') }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Aún no hay registros. Cuando un residente se registre en su portal, o tú lo hagas en la oficina, aparecerá aquí.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+datos_origen/
+.venv/
+.secret
+__pycache__/
+correo/
+uploads/
+.ngrok-policy.yml
+credenciales_acceso.txt
+respaldos/
+logs/
+docs/Directorio_*.xlsx
+# dependencias y builds
+node_modules/
+dist/
+build/
+.next/
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+bin/
+obj/
+.vs/
+# secretos y datos locales
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+credentials*.json
+token.json
+instance/
+logs/
+*.log
+# modelos pesados
+*.pt
+*.pth
+*.h5
+*.onnx
+# sistema
+.DS_Store
+Thumbs.db
+.~lock*

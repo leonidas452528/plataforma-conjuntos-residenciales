@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block titulo %}Cartas de cobro · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Cartas de cobro</h1>
+  {% if periodo %}<span class="periodo">Cartera de {{ periodo|mes }}</span>{% endif %}
+</header>
+
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if c.correo_pruebas %}
+<p class="aviso prueba" role="note"><strong>Modo prueba.</strong> Ninguna carta sale a los propietarios: todas llegan a {{ c.correo_pruebas }}.</p>
+{% endif %}
+
+{% if not periodo %}
+<p class="vacio">Este conjunto todavía no tiene cartera cargada, así que no hay cartas por enviar.</p>
+{% elif not filas %}
+<p class="vacio">Ninguna unidad llega al umbral de mora ({{ c.umbral_mora|cop }}). No hay cartas por enviar.</p>
+{% else %}
+<form id="lote" method="post">
+  <input type="hidden" name="periodo" value="{{ periodo.isoformat() }}">
+  <div class="scroll">
+    <table class="libro">
+      <thead>
+        <tr>
+          <th><input type="checkbox" id="todas" checked aria-label="Seleccionar todas"></th>
+          <th>Apto</th><th>Propietario</th><th class="num">Saldo</th><th>Envío</th><th>Carta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in filas %}
+        <tr>
+          <td><input type="checkbox" name="sel" value="{{ f.codigo }}"{% if f.envio != 'enviada' %} checked{% endif %} aria-label="Seleccionar {{ f.codigo }}"></td>
+          <td class="apto">{{ f.codigo }}</td>
+          <td>{{ f.nombre|nombre or 'Sin propietario registrado' }}<small>{{ f.correo or 'sin correo registrado' }}</small></td>
+          <td class="num">{{ f.saldo|cop }}</td>
+          <td>
+            {% if f.envio == 'enviada' %}Enviada el {{ f.envio_fecha.strftime('%d/%m') }}
+            {% elif f.envio == 'error' %}<span class="falla">No se pudo enviar</span>
+            {% else %}Pendiente{% endif %}
+          </td>
+          <td class="enlaces">
+            <a href="/c/{{ c.slug }}/cartas/{{ f.codigo }}.pdf?periodo={{ periodo.isoformat() }}" target="_blank" rel="noopener">Ver PDF</a>
+            {% if f.wa and not c.correo_pruebas %}<a href="{{ f.wa }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><th colspan="3" scope="row">{{ filas|length }} unidades en mora</th>
+            <td class="num">{{ filas|sum(attribute='saldo')|cop }}</td><td colspan="2"></td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <div class="acciones">
+    <button class="boton" type="submit" formaction="/c/{{ c.slug }}/cartas/enviar" data-envio
+            data-confirma="{% if c.correo_pruebas %}Se enviarán {n} cartas de PRUEBA a {{ c.correo_pruebas }}. No saldrá nada a los propietarios. ¿Continuar?{% else %}Se enviarán {n} cartas por correo a los propietarios. ¿Continuar?{% endif %}">
+      {% if c.correo_pruebas %}Enviar pruebas a {{ c.correo_pruebas }}{% else %}Enviar por correo a los propietarios{% endif %}</button>
+    <button class="boton sec" type="submit" formaction="/c/{{ c.slug }}/cartas/prueba">Enviar una sola prueba</button>
+    <button class="boton sec" type="submit" formaction="/c/{{ c.slug }}/cartas/zip">Descargar PDFs (ZIP)</button>
+    <a href="/c/{{ c.slug }}/cartas/listado.docx?periodo={{ periodo.isoformat() }}">Listado de morosos en Word</a>
+  </div>
+</form>
+<script>
+  (function () {
+    var f = document.getElementById("lote");
+    var marcadas = function () { return f.querySelectorAll('[name="sel"]:checked').length; };
+    document.getElementById("todas").addEventListener("change", function (e) {
+      f.querySelectorAll('[name="sel"]').forEach(function (c) { c.checked = e.target.checked; });
+    });
+    f.addEventListener("submit", function (e) {
+      var envio = e.submitter && e.submitter.hasAttribute("data-envio");
+      if (!marcadas()) { e.preventDefault(); alert("Selecciona al menos una unidad."); return; }
+      if (envio && !confirm(e.submitter.dataset.confirma.replace("{n}", marcadas()))) {
+        e.preventDefault(); return;
+      }
+      if (envio) e.submitter.disabled = true;  // evita el doble clic
+    });
+  })();
+</script>
+{% endif %}
+
+<div class="dos ajustes">
+  <section>
+    <h2>Cuenta de correo</h2>
+    {% if correo %}<p>Las cartas salen desde <strong>{{ correo }}</strong>.</p>
+    {% else %}<p>Aún no hay una cuenta conectada. Sin ella no se pueden enviar cartas, pero sí descargarlas.</p>{% endif %}
+    <form method="post" action="/c/{{ c.slug }}/correo" class="formulario">
+      <label>Correo de Gmail
+        <input type="email" name="usuario" value="{{ correo or c.correo_admin or '' }}" required autocomplete="off">
+      </label>
+      <label>Contraseña de aplicación
+        <input type="password" name="clave" required autocomplete="new-password">
+        <small>No es la contraseña normal. Se crea en myaccount.google.com/apppasswords con la verificación en 2 pasos activa.</small>
+      </label>
+      <button class="boton sec" type="submit">{{ 'Cambiar cuenta' if correo else 'Conectar cuenta' }}</button>
+    </form>
+  </section>
+  <section>
+    <h2>Plantilla de la carta</h2>
+    <p>{% if plantilla_propia %}Este conjunto usa su propia plantilla.{% else %}Se usa la plantilla estándar.{% endif %}
+       Descárgala, edítala en Word y súbela de nuevo.</p>
+    <p class="marcadores">Escribe en el texto estos marcadores y se reemplazan por los datos de cada unidad:
+      {% for m in marcadores %}<code>{{ '{{' }}{{ m }}{{ '}}' }}</code> {% endfor %}</p>
+    <form method="post" action="/c/{{ c.slug }}/cartas/plantilla" enctype="multipart/form-data" class="formulario">
+      <a href="/c/{{ c.slug }}/cartas/plantilla.docx">Descargar plantilla actual</a>
+      <label>Subir plantilla nueva (.docx)
+        <input type="file" name="archivo" accept=".docx" required>
+      </label>
+      <button class="boton sec" type="submit">Subir plantilla</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

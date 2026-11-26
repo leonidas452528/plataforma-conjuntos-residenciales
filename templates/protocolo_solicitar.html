@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitud · {{ p.nombre }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Solicitud: {{ p.nombre }}</h1></header>
+{% if p.dias_anticipacion %}<p class="nota-pagina">Debe solicitarse con {{ p.dias_anticipacion }} días de anticipación.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="formulario ancho">
+  <div class="par">
+    <label>Apartamento <input type="text" name="unidad" value="{{ f.unidad or '' }}" inputmode="numeric" placeholder="3505"{% if p.tipo == 'Con_Aprobacion_Antes_Despues' %} required{% endif %}></label>
+    <label>Quién solicita <input type="text" name="solicitante" value="{{ f.solicitante or '' }}" maxlength="120"></label>
+  </div>
+  <label>Fecha programada <input type="date" name="fecha_programada" value="{{ f.fecha_programada or '' }}" min="{{ hoy.isoformat() }}" required></label>
+  <div class="acciones"><button class="boton" type="submit">Registrar solicitud</button><a href="/c/{{ c.slug }}/protocolos">Cancelar</a></div>
+</form>
+{% endblock %}

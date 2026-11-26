@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar equipo · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Registrar un equipo</h1></header>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="formulario ancho">
+  <div class="par">
+    <label>Código <input type="text" name="codigo" value="{{ f.codigo or '' }}" maxlength="30" required placeholder="ASC-01"><small>Letras, números y guiones.</small></label>
+    <label>Tipo de equipo <select name="tipo" required><option value="">Elige…</option>{% for t in tipos %}<option{% if t.nombre == f.tipo %} selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="par tres">
+    <label>Marca <input type="text" name="marca" value="{{ f.marca or '' }}"></label>
+    <label>Modelo <input type="text" name="modelo" value="{{ f.modelo or '' }}"></label>
+    <label>Serial <input type="text" name="serial" value="{{ f.serial or '' }}"></label>
+  </div>
+  <div class="par">
+    <label>Ubicación <input type="text" name="ubicacion" value="{{ f.ubicacion or '' }}" placeholder="Torre 2, cuarto de máquinas"></label>
+    <label>Proveedor que lo instaló <input type="text" name="proveedor_instalador" value="{{ f.proveedor_instalador or '' }}"></label>
+  </div>
+  <div class="par tres">
+    <label>Fecha de instalación <input type="date" name="fecha_instalacion" value="{{ f.fecha_instalacion or '' }}"></label>
+    <label>Garantía hasta <input type="date" name="garantia_hasta" value="{{ f.garantia_hasta or '' }}"></label>
+    <label>Último mantenimiento <input type="date" name="ultimo_mantenimiento" value="{{ f.ultimo_mantenimiento or '' }}"><small>Si lo sabes, el próximo se calcula desde aquí.</small></label>
+  </div>
+  <label>Especificaciones técnicas <textarea name="especificaciones" rows="3" maxlength="2000">{{ f.especificaciones or '' }}</textarea></label>
+  <div class="acciones"><button class="boton" type="submit">Guardar equipo</button><a href="/c/{{ c.slug }}/mantenimiento">Cancelar</a></div>
+</form>
+{% endblock %}

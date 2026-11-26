@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Administración de conjuntos{% endblock %}</title>
+<link rel="preload" href="/static/fonts/zilla-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+{% block cuerpo %}
+{% set ruta = request.url.path %}
+<div class="marco">
+  <nav class="riel" aria-label="Principal">
+    <a class="marca" href="/">{% if c and c.logo %}<img class="logo-riel" src="/logo/{{ c.slug }}" alt="">{% endif %}Administración de conjuntos</a>
+    <ul class="conjuntos">
+      {% for k in conjuntos %}
+      <li><a href="/c/{{ k.slug }}"{% if c and k.id == c.id %} aria-current="true"{% endif %}>{{ k.nombre }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if c and u.rol == 'operario' %}
+    <ul class="secciones"><li><a href="/c/{{ c.slug }}/rutinas/ejecutar"{% if '/rutinas' in ruta %} aria-current="page"{% endif %}>Rutinas de hoy</a></li></ul>
+    {% elif c %}
+    <ul class="secciones">
+      <li><a href="/c/{{ c.slug }}"{% if ruta == '/c/' ~ c.slug %} aria-current="page"{% endif %}>Resumen</a></li>
+      <li><a href="/c/{{ c.slug }}/cartera"{% if ruta.endswith('/cartera') %} aria-current="page"{% endif %}>Cartera</a></li>
+      <li><a href="/c/{{ c.slug }}/cartas"{% if ruta.endswith('/cartas') %} aria-current="page"{% endif %}>Cartas de cobro</a></li>
+      <li><a href="/c/{{ c.slug }}/rutinas"{% if '/rutinas' in ruta %} aria-current="page"{% endif %}>Rutinas</a></li>
+      <li><a href="/c/{{ c.slug }}/protocolos"{% if '/protocolos' in ruta or '/controles' in ruta %} aria-current="page"{% endif %}>Protocolos</a></li>
+      <li><a href="/c/{{ c.slug }}/mantenimiento"{% if '/mantenimiento' in ruta %} aria-current="page"{% endif %}>Mantenimiento</a></li>
+      <li><a href="/c/{{ c.slug }}/registros"{% if '/registros' in ruta or '/visitantes' in ruta %} aria-current="page"{% endif %}>Registro de residentes</a></li>
+      <li><a href="/c/{{ c.slug }}/directorio"{% if '/directorio' in ruta %} aria-current="page"{% endif %}>Directorio</a></li>
+      <li><a href="/c/{{ c.slug }}/comunicados"{% if '/comunicados' in ruta %} aria-current="page"{% endif %}>Comunicados</a></li>
+      <li><a href="/c/{{ c.slug }}/comprobantes"{% if '/comprobantes' in ruta %} aria-current="page"{% endif %}>Comprobantes</a></li>
+      <li><a href="/c/{{ c.slug }}/portal"{% if ruta.endswith('/portal') %} aria-current="page"{% endif %}>Portal y ajustes</a></li>
+      <li><a href="/c/{{ c.slug }}/pqr"{% if ruta.endswith('/pqr') %} aria-current="page"{% endif %}>Quejas y PQR</a></li>
+    </ul>
+    {% endif %}
+    <form class="usuario" method="post" action="/salir">
+      <span>{{ u.nombre }}</span>
+      <button type="submit">Salir</button>
+    </form>
+  </nav>
+  <main>
+    {% if atraso and atraso >= 2 %}
+    <p class="aviso desactualizada" role="note">La cartera cargada es de <strong>{{ periodo|mes }}</strong>, de hace {{ atraso }} meses. Los saldos y la mora pueden estar desactualizados: confírmalos con la administración antes de usarlos.</p>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

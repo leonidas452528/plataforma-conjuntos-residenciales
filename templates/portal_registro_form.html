@@ -1,0 +1,7 @@
+{% extends "portal_base.html" %}
+{% block titulo %}Mi registro · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ {'propietario': 'Registro de propietario', 'residente': 'Registro de residentes'}[tipo] }}</h1>
+<p class="nota-pagina">Apartamento {{ unidad.codigo }}. Tus datos quedan asociados a este inmueble.</p>
+{% set es_admin = false %}{% include "_registro_cuerpo.html" %}
+{% endblock %}

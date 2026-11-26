@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Cartera · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Cartera{% if periodo %} de {{ periodo|mes }}{% endif %}</h1>
+</header>
+{% set tab = 'saldos' %}{% include "_cartera_tabs.html" %}
+
+<form class="filtros" method="get" action="/c/{{ c.slug }}/cartera"
+      hx-get="/c/{{ c.slug }}/cartera" hx-target="#tabla" hx-push-url="true"
+      hx-trigger="input delay:250ms, change">
+  {% if periodo %}<input type="hidden" name="periodo" value="{{ periodo.isoformat() }}">{% endif %}
+  <div class="segmento" role="radiogroup" aria-label="Estado">
+    <label><input type="radio" name="estado" value="todos"{% if estado == 'todos' %} checked{% endif %}><span>Todas</span></label>
+    <label><input type="radio" name="estado" value="mora"{% if estado == 'mora' %} checked{% endif %}><span>En mora</span></label>
+    <label><input type="radio" name="estado" value="aldia"{% if estado == 'aldia' %} checked{% endif %}><span>Al día</span></label>
+  </div>
+  <label>Torre
+    <select name="torre">
+      <option value="">Todas</option>
+      {% for t in torres %}<option value="{{ t }}"{% if t == torre %} selected{% endif %}>Torre {{ t }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Buscar
+    <input type="search" name="q" value="{{ q }}" placeholder="Apto o nombre" autocomplete="off">
+  </label>
+  <noscript><button type="submit">Filtrar</button></noscript>
+</form>
+
+<div id="tabla">{% include "_tabla.html" %}</div>
+{% endblock %}

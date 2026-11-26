@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Quejas y PQR · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Quejas y PQR</h1>
+  <a class="boton" href="/c/{{ c.slug }}/pqr/nueva">Registrar una PQR</a>
+</header>
+
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+{% if not estados %}
+<p class="vacio">Aún no hay peticiones, quejas ni reclamos en este conjunto. Cuando llegue un mensaje por teléfono, en la oficina, por WhatsApp o por correo, regístralo aquí para que quede con responsable y plazo.</p>
+{% else %}
+<nav class="chips" aria-label="Filtrar por estado">
+  <a href="/c/{{ c.slug }}/pqr"{% if not estado %} aria-current="true"{% endif %}>Todas</a>
+  {% for e in estados %}
+  <a href="/c/{{ c.slug }}/pqr?estado={{ e.estado|urlencode }}"{% if e.estado == estado %} aria-current="true"{% endif %}>{{ e.estado }} ({{ e.n }})</a>
+  {% endfor %}
+</nav>
+<div class="scroll">
+  <table class="libro">
+    <thead><tr><th>Radicado</th><th>Tipo</th><th>Asunto</th><th>Unidad</th><th>Prioridad</th><th>Vence</th><th>Estado</th></tr></thead>
+    <tbody>
+      {% for q in lista %}
+      <tr>
+        <td class="apto"><a href="/c/{{ c.slug }}/pqr/{{ q.radicado }}">{{ q.radicado }}</a></td>
+        <td>{{ q.tipo or '' }}</td>
+        <td>{{ q.asunto or '' }}
+          {% if q.descripcion %}<small>{{ q.descripcion|truncate(160) }}</small>{% endif %}
+          {% if q.notas %}<small class="nota">Nota de la administración: {{ q.notas }}</small>{% endif %}
+          {% if q.solicitante %}<small>Recibida de {{ q.solicitante }}</small>{% endif %}
+        </td>
+        <td class="apto">{{ q.codigo or '' }}</td>
+        <td>
+          {% if q.nivel == 2 %}<span class="sello">Urgente</span><small>menciona: {{ q.motivo }}</small>
+          {% elif q.nivel == 1 %}<strong>Alta</strong><small>menciona: {{ q.motivo }}</small>
+          {% else %}{{ q.prioridad or '' }}{% endif %}
+        </td>
+        <td>
+          {% if q.fecha_limite and q.estado != 'Resuelta' %}{% set dias = (q.fecha_limite - ahora).days %}
+          {{ q.fecha_limite.strftime('%d/%m/%Y') }}
+          <small{% if dias < 0 %} class="falla"{% endif %}>{% if dias < 0 %}vencida hace {{ -dias }} {{ 'día' if dias == -1 else 'días' }}{% else %}quedan {{ dias }} {{ 'día' if dias == 1 else 'días' }}{% endif %}</small>
+          {% endif %}
+        </td>
+        <td>{{ q.estado }}{% if q.responsable %}<small>{{ q.responsable }}</small>{% elif q.estado != 'Resuelta' %}<small class="falla">sin responsable</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

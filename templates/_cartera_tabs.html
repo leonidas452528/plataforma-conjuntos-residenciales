@@ -1,0 +1,6 @@
+<nav class="tabs" aria-label="Secciones de cartera">
+  <a href="/c/{{ c.slug }}/cartera"{% if tab == 'saldos' %} aria-current="page"{% endif %}>Saldos</a>
+  <a href="/c/{{ c.slug }}/cartera/analisis"{% if tab == 'analisis' %} aria-current="page"{% endif %}>Análisis</a>
+  <a href="/c/{{ c.slug }}/cartera/informe"{% if tab == 'informe' %} aria-current="page"{% endif %}>Informe para cartelera</a>
+  <a href="/c/{{ c.slug }}/cartera/cargar"{% if tab == 'cargar' %} aria-current="page"{% endif %}>Cargar Excel</a>
+</nav>

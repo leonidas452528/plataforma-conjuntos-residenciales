@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titulo %}Resumen · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>{{ c.nombre }}</h1>
+  {% if periodo %}
+  <form method="get" class="periodo">
+    {% if periodos|length > 1 %}
+    <label>Cartera de
+      <select name="periodo" onchange="this.form.submit()">
+        {% for p in periodos %}<option value="{{ p.isoformat() }}"{% if p == periodo %} selected{% endif %}>{{ p|mes }}</option>{% endfor %}
+      </select>
+    </label>
+    {% else %}
+    <span>Cartera de {{ periodo|mes }}</span>
+    {% endif %}
+  </form>
+  {% endif %}
+</header>
+
+{% if alertas %}
+<ul class="alertas" aria-label="Pendientes de hoy">
+  {% for a in alertas %}<li class="{{ a.nivel }}"><a href="{{ a.enlace }}">{{ a.texto }}</a></li>{% endfor %}
+</ul>
+{% else %}
+<p class="alertas-ok">Nada vencido ni sin atender.</p>
+{% endif %}
+
+{% if not periodo %}
+<p class="vacio">Este conjunto todavía no tiene cartera cargada. Cuando se importe el primer mes, aquí verás el resumen.</p>
+{% else %}
+<dl class="estado">
+  <div><dt>por cobrar a {{ kpi.unidades }} unidades</dt><dd>{{ kpi.por_cobrar|cop }}</dd></div>
+  <div class="alerta"><dt>suman {{ kpi.mora_valor|cop }} de deuda</dt><dd>{{ kpi.mora_n }} en mora</dd></div>
+  <div><dt>a favor por anticipos</dt><dd>{{ kpi.a_favor|cop }}</dd></div>
+  {% if recaudo %}<div><dt>recaudado en el mes</dt><dd>{{ recaudo|cop }}</dd></div>{% endif %}
+</dl>
+
+<div class="dos">
+  <section>
+    <h2>Por torre</h2>
+    <table class="barras">
+      {% for t in torres %}
+      <tr>
+        <th scope="row">Torre {{ t.torre }}</th>
+        <td class="pista"><span class="barra" style="width: {{ (t.por_cobrar / max_torre * 100)|round(1) }}%"></span></td>
+        <td class="num">{{ t.por_cobrar|cop }}</td>
+        <td class="aparte">{{ t.mora_n }} en mora</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section>
+    <h2>De qué se compone lo que se debe</h2>
+    <table class="barras">
+      {% for nombre, valor in comp %}
+      <tr>
+        <th scope="row">{{ nombre }}</th>
+        <td class="pista"><span class="barra" style="width: {{ (valor / max_comp * 100)|round(1) }}%"></span></td>
+        <td class="num">{{ valor|cop }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+
+<section>
+  <h2>Mayores saldos</h2>
+  <div class="scroll">
+    <table class="libro">
+      <thead><tr><th>Apto</th><th>Propietario</th><th class="num">Saldo</th></tr></thead>
+      <tbody>
+        {% for f in mayores %}
+        <tr><td class="apto">{{ f.codigo }}</td><td>{{ f.nombre|nombre }}</td><td class="num">{{ f.saldo|cop }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="vacio">Ninguna unidad supera el umbral de mora.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="pie"><a href="/c/{{ c.slug }}/cartera?estado=mora">Ver las {{ kpi.mora_n }} unidades en mora</a>. Una unidad cuenta como en mora desde un saldo de {{ c.umbral_mora|cop }}.</p>
+</section>
+{% endif %}
+{% endblock %}

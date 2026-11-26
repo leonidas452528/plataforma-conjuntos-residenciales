@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Política de datos · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Política de tratamiento de datos personales</h1></header>
+<p class="nota-pagina">Este es el texto que cada persona acepta al firmar. Cada registro guarda la huella de la versión que aceptó, así que si lo cambias, los registros anteriores conservan el texto con el que se firmaron.</p>
+<p class="aviso desactualizada" role="note">El texto de abajo es un <strong>borrador modelo</strong>, no el documento oficial del conjunto. Antes de publicarlo, que lo revise la administración o un abogado, y ajústalo a la realidad del conjunto.</p>
+{% if aviso %}<p class="aviso">{{ aviso }}</p>{% endif %}
+<form method="post" class="formulario ancho">
+  <label>Texto de la política
+    <textarea name="texto" rows="22" maxlength="20000" required>{{ actual or modelo }}</textarea>
+    <small>{% if actual %}Este es el texto vigente.{% else %}Aún no hay política publicada: se cargó el borrador modelo.{% endif %}</small>
+  </label>
+  <label class="check"><input type="checkbox" name="confirmo" value="si"><span>Confirmo que este texto fue revisado y es el que debe aceptar cada residente.</span></label>
+  <div class="acciones"><button class="boton" type="submit">Publicar política</button><a href="/c/{{ c.slug }}/registros">Volver</a></div>
+</form>
+{% endblock %}

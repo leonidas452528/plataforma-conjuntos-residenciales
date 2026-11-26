@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{{ c.nombre }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="portal">
+<header class="portal-cab">
+  <a class="portal-marca" href="/r/{{ c.slug }}{% if r %}/inicio{% endif %}">
+    {% if c.logo %}<img class="logo-portal" src="/logo/{{ c.slug }}" alt="">{% endif %}
+    <span>{{ c.nombre }}</span>
+  </a>
+  {% if r %}
+  <form method="post" action="/r/{{ c.slug }}/salir">
+    <span>Apto {{ r.codigo }}</span>
+    <button type="submit">Salir</button>
+  </form>
+  {% endif %}
+</header>
+<main class="portal-cuerpo">{% block contenido %}{% endblock %}</main>
+<footer class="portal-pie">Usamos tus datos solo para atender tu unidad en este conjunto.</footer>
+</body>
+</html>

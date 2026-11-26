@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titulo %}{{ k.codigo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ k.protocolo }}</h1><span class="periodo">{{ k.fase|replace('_', ' ') }}</span></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Control</dt><dd class="apto">{{ k.codigo }}</dd></div>
+  <div><dt>Apartamento</dt><dd class="apto">{{ k.unidad or '—' }}</dd></div>
+  <div><dt>Solicitó</dt><dd>{{ k.solicitante or '—' }}</dd></div>
+  <div><dt>Fecha programada</dt><dd>{{ k.fecha_programada.strftime('%d/%m/%Y') }}</dd></div>
+  <div><dt>Aprobación</dt><dd>{{ k.aprobacion }}</dd></div>
+  <div><dt>Descuento de garantía</dt><dd>{{ 'Solicitado' if k.descuento_solicitado else 'No aplica' }}</dd></div>
+</dl>
+{% if k.nota %}<p class="aviso">Nota: {{ k.nota }}</p>{% endif %}
+
+{% if k.fase == 'Solicitud' %}
+<section><h2>Decidir la solicitud</h2>
+<form method="post" action="/c/{{ c.slug }}/controles/{{ k.codigo }}/aprobacion" class="formulario ancho">
+  <label>Nota (obligatoria si rechazas) <input type="text" name="nota" maxlength="500"></label>
+  <div class="acciones"><button class="boton" type="submit" name="accion" value="aprobar">Aprobar</button>
+    <button class="boton sec" type="submit" name="accion" value="rechazar">Rechazar</button></div>
+</form></section>
+{% elif k.fase in ['Checklist_Antes', 'Checklist_Despues'] %}
+<section><h2>Checklist {{ 'de antes' if k.fase == 'Checklist_Antes' else 'de después' }}</h2>
+<p class="nota-pagina">Califica cada zona: Bueno, Regular o Malo. {% if k.fase == 'Checklist_Despues' %}Se compara con el de antes y se detectan los daños.{% endif %}</p>
+<form method="post" action="/c/{{ c.slug }}/controles/{{ k.codigo }}/checklist" class="formulario ancho">
+  {% for item in k.checklist %}
+  {% set i = loop.index0 %}
+  {% set previo = (k.antes or [])|selectattr('item', 'equalto', item)|list %}
+  <fieldset class="fila"><legend>{{ item }}{% if previo %} <small>(antes: {{ previo[0].calificacion }})</small>{% endif %}</legend>
+    <div class="opciones-fila">{% for e in escala %}<label class="check"><input type="radio" name="r.{{ i }}" value="{{ e }}" required> {{ e }}</label>{% endfor %}</div>
+    <input type="text" name="o.{{ i }}" maxlength="300" placeholder="Observación (opcional)" autocomplete="off">
+  </fieldset>
+  {% endfor %}
+  <div class="acciones"><button class="boton" type="submit">Guardar checklist</button></div>
+</form></section>
+{% endif %}
+
+{% if k.antes %}<section><h2>Antes</h2><table class="libro"><thead><tr><th>Zona</th><th>Estado</th><th>Observación</th></tr></thead>
+  <tbody>{% for r in k.antes %}<tr><td>{{ r.item }}</td><td>{{ r.calificacion }}</td><td>{{ r.observacion or '' }}</td></tr>{% endfor %}</tbody></table></section>{% endif %}
+{% if k.despues %}<section><h2>Después</h2><table class="libro"><thead><tr><th>Zona</th><th>Estado</th><th>Observación</th></tr></thead>
+  <tbody>{% for r in k.despues %}<tr><td>{{ r.item }}</td><td>{{ r.calificacion }}</td><td>{{ r.observacion or '' }}</td></tr>{% endfor %}</tbody></table></section>
+<section><h2>Comparación</h2>
+  {% if k.danos %}<p class="aviso desactualizada" role="note"><strong>{{ k.danos|length }} {{ 'daño detectado' if k.danos|length == 1 else 'daños detectados' }}.</strong> Se solicitó el descuento de la garantía; el descuento contable queda pendiente de integrarse con el proceso financiero.</p>
+  <table class="libro"><thead><tr><th>Zona</th><th>Antes</th><th>Después</th><th>Observación</th></tr></thead>
+    <tbody>{% for d in k.danos %}<tr><td>{{ d.item }}</td><td>{{ d.antes }}</td><td class="falla">{{ d.despues }}</td><td>{{ d.observacion }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="aviso">Sin novedades: ninguna zona empeoró.</p>{% endif %}</section>{% endif %}
+<p><a href="/c/{{ c.slug }}/protocolos">Volver a protocolos</a></p>
+{% endblock %}

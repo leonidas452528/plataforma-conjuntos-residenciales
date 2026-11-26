@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}{{ o.codigo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Orden {{ o.codigo }}</h1><span class="periodo">{{ o.estado }}</span></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Equipo</dt><dd class="apto"><a href="/c/{{ c.slug }}/mantenimiento/equipos/{{ o.equipo }}">{{ o.equipo }}</a><small>{{ o.equipo_tipo }}</small></dd></div>
+  <div><dt>Prioridad</dt><dd>{{ o.prioridad }}</dd></div>
+  <div><dt>Destinatario</dt><dd>{{ o.proveedor_nombre or o.destinatario or 'Sin asignar' }}</dd></div>
+  <div><dt>Solicitada</dt><dd>{{ o.fecha_solicitud.strftime('%d/%m/%Y') }}</dd></div>
+  <div><dt>Plazo</dt><dd>{{ o.plazo_ejecucion.strftime('%d/%m/%Y') if o.plazo_ejecucion else 'Sin plazo' }}</dd></div>
+  <div><dt>Ejecutada</dt><dd>{{ o.fecha_ejecucion.strftime('%d/%m/%Y') if o.fecha_ejecucion else '—' }}</dd></div>
+</dl>
+<section><h2>Motivo</h2><p class="texto">{{ o.motivo }}</p>
+  {% if o.reporte and o.reporte != o.motivo %}<h2>Reporte original</h2><p class="texto">{{ o.reporte }}</p>{% endif %}
+  {% if o.puntos_requeridos %}<h2>Puntos requeridos</h2><p class="texto">{{ o.puntos_requeridos }}</p>{% endif %}</section>
+{% if o.estado == 'Cerrada' %}
+<section><h2>Labor ejecutada</h2><p class="texto">{{ o.detalle_labor }}</p>
+  {% if o.piezas %}<p>Piezas cambiadas: {{ o.piezas|join(', ') }}.</p>{% endif %}
+  <p class="nota-pagina">Esta labor ya está en la bitácora y en la hoja de vida del equipo.</p></section>
+{% elif o.estado in ['Abierta', 'En ejecución'] %}
+<div class="acciones">
+  {% if o.estado == 'Abierta' %}<form method="post" action="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}/estado"><input type="hidden" name="accion" value="ejecutar"><button class="boton sec" type="submit">Marcar en ejecución</button></form>{% endif %}
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}/estado" onsubmit="return confirm('¿Cancelar esta orden?')"><input type="hidden" name="accion" value="cancelar"><button class="boton sec" type="submit">Cancelar orden</button></form>
+</div>
+<section><h2>Cerrar la orden</h2>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}/cerrar" class="formulario ancho">
+    <div class="par"><label>Fecha en que se ejecutó <input type="date" name="fecha_ejecucion" value="{{ hoy.isoformat() }}" max="{{ hoy.isoformat() }}" required></label>
+      <label>Técnico <input type="text" name="tecnico"></label></div>
+    <label>Labor ejecutada <textarea name="detalle" rows="4" maxlength="2000" required></textarea></label>
+    <label>Piezas cambiadas <input type="text" name="piezas" placeholder="Separadas por coma"></label>
+    <button class="boton" type="submit">Cerrar orden</button>
+  </form></section>
+{% endif %}
+{% endblock %}

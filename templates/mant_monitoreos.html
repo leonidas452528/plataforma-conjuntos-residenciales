@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Monitoreo · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Monitoreo de equipos</h1></header>
+{% set tab = 'monitoreos' %}{% include "_mant_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% for m in lista %}
+<section><h2>{{ m.equipo }} — {{ m.motivo|truncate(90) }}</h2>
+  <p class="nota-pagina">{{ m.tipo }} · {{ m.periodicidad }} · desde {{ m.fecha_inicio.strftime('%d/%m/%Y') }} · {{ 'activo' if m.activo else 'cerrado' }}</p>
+  <ul class="lista-simple">{% for o in m.obs %}<li><strong>{{ o.fecha.strftime('%d/%m/%Y') }}</strong>: {{ o.observacion }} <small>{{ o.responsable or '' }}</small></li>{% endfor %}</ul>
+  {% if m.activo %}
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/monitoreos/{{ m.id }}/observacion" class="formulario ancho">
+    <label>Nueva observación <input type="text" name="observacion" maxlength="1000" required></label>
+    <div class="acciones"><button class="boton sec" type="submit">Registrar observación</button></div>
+  </form>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/monitoreos/{{ m.id }}/cerrar" onsubmit="return confirm('¿Cerrar este monitoreo?')"><button class="enlace" type="submit">Cerrar monitoreo</button></form>
+  {% endif %}
+</section>
+{% else %}<p class="vacio">No hay monitoreos. Se crean al reportar una observación que no requiere reparación.</p>{% endfor %}
+{% endblock %}

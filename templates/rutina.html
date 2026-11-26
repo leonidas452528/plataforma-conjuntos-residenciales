@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}{{ r.nombre }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ r.nombre }}</h1><span class="periodo">{{ r.sector }} · {{ r.periodicidad }}{% if not r.activa %} · Desactivada{% endif %}</span></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if cumpl %}<dl class="estado">
+  <div><dt>hoy</dt><dd>{{ cumpl.hoy.pct ~ ' %' if cumpl.hoy.pct is not none else '—' }}</dd></div>
+  <div><dt>últimos 7 días</dt><dd>{{ cumpl.semana.pct ~ ' %' if cumpl.semana.pct is not none else '—' }}</dd></div>
+  <div><dt>últimos 30 días</dt><dd>{{ cumpl.mes.pct ~ ' %' if cumpl.mes.pct is not none else '—' }}</dd></div></dl>{% endif %}
+<section><h2>Puntos de control</h2><ol class="lista-simple">{% for p in r.puntos %}<li>{{ p }}</li>{% endfor %}</ol>
+  <form method="post" action="/c/{{ c.slug }}/rutinas/{{ r.codigo }}/estado"><input type="hidden" name="accion" value="{{ 'desactivar' if r.activa else 'activar' }}">
+    <button class="boton sec" type="submit">{{ 'Desactivar rutina' if r.activa else 'Activar rutina' }}</button></form></section>
+<section><h2>Últimas ejecuciones</h2>
+  {% if lista %}<div class="scroll"><table class="libro">
+    <thead><tr><th>Cuándo (ronda)</th><th>Punto</th><th>Operario</th><th>Resultado</th><th>Llegó</th></tr></thead>
+    <tbody>{% for e in lista %}
+      <tr><td>{{ e.ts_local.astimezone().strftime('%d/%m/%Y %H:%M') }}</td><td>{{ e.punto }}</td><td>{{ e.operario }}</td>
+        <td>{% if e.cumplido %}Cumplido{% else %}<span class="falla">No cumplido</span>{% endif %}
+          {% if e.observaciones %}<small>{{ e.observaciones }}</small>{% endif %}
+          {% if e.foto %}<small><a href="/c/{{ c.slug }}/rutinas/foto/{{ e.id }}" target="_blank" rel="noopener">Ver foto</a></small>{% endif %}</td>
+        <td>{{ e.ts_sync.astimezone().strftime('%d/%m %H:%M') }}{% if (e.ts_sync - e.ts_local).total_seconds() > 600 %}<small>sincronizado después</small>{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="vacio">Aún no se ha ejecutado esta rutina.</p>{% endif %}</section>
+{% endblock %}

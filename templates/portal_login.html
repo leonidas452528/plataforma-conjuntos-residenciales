@@ -1,0 +1,27 @@
+{% extends "portal_base.html" %}
+{% block titulo %}Portal del residente · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<form method="post" action="/r/{{ c.slug }}/ingresar" class="formulario ingreso">
+  <h1>Portal del residente</h1>
+  <p class="nota-pagina">Escríbele a la administración, envía tus comprobantes de pago y revisa el estado de tus solicitudes.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if info %}<p class="aviso" role="status">{{ info }}</p>{% endif %}
+  <label>Apartamento
+    <input type="text" name="apto" value="{{ apto }}" inputmode="numeric" autocomplete="off" required autofocus placeholder="Por ejemplo 3505">
+  </label>
+  <label>Código de acceso
+    <input type="text" name="codigo" autocomplete="off" required placeholder="XXXX-XXXX" style="text-transform: uppercase">
+    <small>Te lo entrega la administración.</small>
+  </label>
+  <button class="boton" type="submit">Ingresar</button>
+</form>
+<form method="post" action="/r/{{ c.slug }}/solicitar-clave" class="formulario ingreso">
+  <h2>¿No tienes tu código?</h2>
+  <p class="nota-pagina">Escribe tu apartamento y te lo enviamos al correo o al WhatsApp que tiene registrado la administración.</p>
+  <label>Apartamento <input type="text" name="apto" value="{{ apto }}" inputmode="numeric" autocomplete="off" required></label>
+  <label>Enviar por
+    <select name="canal"><option value="correo">Correo electrónico</option><option value="whatsapp">WhatsApp</option></select>
+  </label>
+  <button class="boton sec" type="submit">Solicitar mi código</button>
+</form>
+{% endblock %}

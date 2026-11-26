@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Elegir apartamento · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ {'propietario': 'Registrar propietario', 'residente': 'Registrar residentes', 'dp': 'Registrar visitante'}[tipo] }}</h1></header>
+<p class="nota-pagina">{% if tipo == 'dp' %}¿A qué apartamento visita?{% else %}¿De qué apartamento es el registro?{% endif %}</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="get" class="formulario">
+  {% if tipo != 'dp' %}
+  <label>Qué se registra
+    <select name="tipo"><option value="propietario"{% if tipo == 'propietario' %} selected{% endif %}>Propietario</option><option value="residente"{% if tipo == 'residente' %} selected{% endif %}>Residentes</option></select>
+  </label>
+  {% endif %}
+  <label>Apartamento<input type="text" name="unidad" inputmode="numeric" placeholder="Por ejemplo 3505" autocomplete="off" required autofocus></label>
+  <button class="boton" type="submit">Continuar</button>
+</form>
+{% endblock %}

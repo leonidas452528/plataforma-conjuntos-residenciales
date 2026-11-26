@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Comprobante {{ k.id }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Comprobante del apto {{ k.codigo }}</h1></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Propietario</dt><dd>{{ k.propietario|nombre or '—' }}</dd></div>
+  <div><dt>Valor declarado</dt><dd class="apto">{{ k.valor|cop }}</dd></div>
+  <div><dt>Fecha del pago</dt><dd>{{ k.fecha_pago.strftime('%d/%m/%Y') }}</dd></div>
+  <div><dt>Referencia</dt><dd>{{ k.referencia or '—' }}</dd></div>
+  <div><dt>Recibido</dt><dd>{{ k.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</dd></div>
+  <div><dt>Estado</dt><dd>{{ k.estado }}</dd></div>
+</dl>
+<section>
+  <h2>Archivo</h2>
+  {% if k.tipo_mime.startswith('image/') %}
+  <a href="/c/{{ c.slug }}/archivo/comprobante/{{ k.id }}" target="_blank" rel="noopener">
+    <img class="vista-comprobante" src="/c/{{ c.slug }}/archivo/comprobante/{{ k.id }}" alt="Comprobante enviado por el residente"></a>
+  {% else %}
+  <p><a href="/c/{{ c.slug }}/archivo/comprobante/{{ k.id }}">Descargar el PDF del comprobante</a></p>
+  {% endif %}
+</section>
+{% if k.estado == 'Verificado' %}
+<p class="aviso">Verificado y registrado como pago de {{ k.valor|cop }}. Ya no se puede modificar.</p>
+{% else %}
+<form method="post" class="formulario ancho">
+  <h2>Revisión</h2>
+  <label>Nota para el residente (obligatoria si lo rechazas)
+    <textarea name="nota" rows="3" maxlength="500">{{ k.nota or '' }}</textarea>
+  </label>
+  <div class="acciones">
+    <button class="boton" type="submit" name="estado" value="Verificado"
+            onclick="return confirm('Se registrará un pago de {{ k.valor|cop }} para el apto {{ k.codigo }}. ¿Confirmas que el dinero ya está en la cuenta?')">Verificar y registrar el pago</button>
+    <button class="boton sec" type="submit" name="estado" value="Rechazado">Rechazar</button>
+    <a href="/c/{{ c.slug }}/comprobantes">Volver</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

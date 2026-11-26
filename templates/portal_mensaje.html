@@ -1,0 +1,27 @@
+{% extends "portal_base.html" %}
+{% block titulo %}Escribir a la administración · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>Escribir a la administración</h1>
+<p class="nota-pagina">Tu mensaje le llega directamente a la administradora. Verás aquí la respuesta.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="formulario ancho">
+  <label>¿Qué quieres hacer?
+    <select name="tipo">{% for t in tipos %}<option{% if t == f.tipo %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  </label>
+  <label>Asunto
+    <input type="text" name="asunto" value="{{ f.asunto or '' }}" maxlength="150" required>
+  </label>
+  <label>Cuéntanos
+    <textarea name="descripcion" rows="6" maxlength="4000" required>{{ f.descripcion or '' }}</textarea>
+  </label>
+  <label>Foto o PDF (opcional)
+    <input type="file" name="foto" accept="image/jpeg,image/png,application/pdf">
+    <small>JPG, PNG o PDF de hasta 5 MB.</small>
+  </label>
+  <p class="nota-pagina">Si es una emergencia, no esperes la respuesta: llama a la portería o a la línea 123.</p>
+  <div class="acciones">
+    <button class="boton" type="submit">Enviar mensaje</button>
+    <a href="/r/{{ c.slug }}/inicio">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

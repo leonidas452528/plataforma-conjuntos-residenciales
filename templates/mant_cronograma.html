@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Cronograma de mantenimiento · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Cronograma de mantenimiento</h1><button class="boton" type="button" onclick="window.print()">Imprimir</button></header>
+{% set tab = 'cronograma' %}{% include "_mant_tabs.html" %}
+<p class="nota-pagina">{{ c.nombre }} · Generado el {{ generado.strftime('%d/%m/%Y a las %H:%M') }}. Proyección a 12 meses: último mantenimiento más la frecuencia de cada tipo de equipo.</p>
+{% if not meses %}<p class="vacio">No hay con qué proyectar: registra equipos con su tipo y la fecha de instalación o del último mantenimiento.</p>{% endif %}
+{% set nombres = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] %}
+{% for m in meses %}
+<section><h2>{{ nombres[m.mes] }} {{ m.anio }}</h2>
+  <table class="libro"><tbody>
+    {% for i in m['items'] %}
+    <tr><td class="apto">{{ i.fecha.strftime('%d/%m') }}</td><td class="apto"><a href="/c/{{ c.slug }}/mantenimiento/equipos/{{ i.equipo.codigo }}">{{ i.equipo.codigo }}</a></td>
+      <td>{{ i.equipo.tipo }}</td><td>{{ i.equipo.ubicacion or '' }}</td><td>{% if i.atrasado %}<span class="falla">atrasado</span>{% endif %}</td></tr>
+    {% endfor %}
+  </tbody></table></section>
+{% endfor %}
+{% endblock %}

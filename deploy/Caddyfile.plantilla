@@ -1,0 +1,15 @@
+# Caddy obtiene y renueva el certificado HTTPS solo.
+__DOMINIO__ {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:8000
+}

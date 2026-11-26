@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}{{ r.nombre }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ r.nombre }}</h1><span class="periodo">{{ r.sector }}</span></header>
+<div class="barra-red"><span id="estado-red" class="ok">Con conexión</span><span id="pendientes" class="ok">Todo sincronizado</span></div>
+<p class="nota-pagina">Toca <strong>Cumplido</strong> o <strong>No cumplido</strong> en cada punto, en el momento en que lo haces. Sin señal también funciona: queda guardado en este teléfono y se envía solo al volver la conexión, con la hora real de la ronda.</p>
+<ul class="puntos-control">
+  {% for p in r.puntos %}
+  <li class="fila-punto" data-punto="{{ p }}">
+    <div class="titulo-punto"><strong>{{ p }}</strong><span class="resultado"></span></div>
+    <textarea rows="1" placeholder="Observaciones (opcional)" maxlength="500"></textarea>
+    <div class="acciones-punto">
+      <button type="button" class="boton" data-resultado="si">Cumplido</button>
+      <button type="button" class="boton sec" data-resultado="no">No cumplido</button>
+      <label class="foto-punto">Foto <input type="file" accept="image/*" capture="environment"></label>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<script type="application/json" id="datos-rutina">{{ datos|tojson }}</script>
+<script src="/static/js/rutinas.js" defer></script>
+<p><a href="/c/{{ c.slug }}/rutinas/ejecutar">Volver a las rutinas</a></p>
+{% endblock %}

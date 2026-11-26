@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}{{ {'propietario': 'Registro de propietario', 'residente': 'Registro de residentes', 'dp': 'Aceptación de datos'}[tipo] }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ {'propietario': 'Registro de propietario', 'residente': 'Registro de residentes', 'dp': 'Aceptación de datos del visitante'}[tipo] }}</h1>
+  <span class="periodo">Apto {{ unidad.codigo }} · Torre {{ unidad.torre }}</span></header>
+{% set es_admin = true %}{% include "_registro_cuerpo.html" %}
+{% endblock %}

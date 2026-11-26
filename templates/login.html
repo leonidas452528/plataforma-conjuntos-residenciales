@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar · Administración de conjuntos{% endblock %}
+{% block cuerpo %}
+<main class="acceso">
+  <form method="post" action="/login">
+    <h1>Administración de conjuntos</h1>
+    <p class="nota">Ingresa con el correo que te asignaron.</p>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label>Correo
+      <input type="email" name="email" autocomplete="username" required autofocus>
+    </label>
+    <label>Contraseña
+      <input type="password" name="clave" autocomplete="current-password" required>
+    </label>
+    <button type="submit">Ingresar</button>
+  </form>
+</main>
+{% endblock %}

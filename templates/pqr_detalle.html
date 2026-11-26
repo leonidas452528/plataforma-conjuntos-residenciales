@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}{{ q.radicado }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>{{ q.asunto or q.radicado }}</h1>
+  {% if q.nivel == 2 %}<span class="sello">Urgente</span>{% endif %}
+</header>
+
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if q.nivel == 2 and q.estado != 'Resuelta' %}
+<p class="aviso desactualizada" role="note"><strong>Requiere atención hoy.</strong> El texto menciona: {{ q.motivo }}.{% if not q.responsable %} Aún no tiene responsable.{% endif %}</p>
+{% endif %}
+
+<dl class="ficha">
+  <div><dt>Radicado</dt><dd class="apto">{{ q.radicado }}</dd></div>
+  <div><dt>Tipo</dt><dd>{{ q.tipo or '—' }}</dd></div>
+  <div><dt>Unidad</dt><dd class="apto">{{ q.codigo or '—' }}</dd></div>
+  <div><dt>Llegó por</dt><dd>{{ q.canal or '—' }}</dd></div>
+  <div><dt>Recibida de</dt><dd>{{ q.solicitante or '—' }}</dd></div>
+  <div><dt>Registrada</dt><dd>{{ q.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</dd></div>
+  <div><dt>Plazo</dt><dd>
+    {% if q.fecha_limite %}{% set dias = (q.fecha_limite - ahora).days %}{{ q.fecha_limite.astimezone().strftime('%d/%m/%Y') }}
+      {% if q.estado != 'Resuelta' %}<small{% if dias < 0 %} class="falla"{% endif %}>{% if dias < 0 %}vencida hace {{ -dias }} {{ 'día' if dias == -1 else 'días' }}{% else %}quedan {{ dias }} {{ 'día' if dias == 1 else 'días' }}{% endif %}</small>{% endif %}
+    {% else %}—{% endif %}</dd></div>
+  <div><dt>Prioridad</dt><dd>{{ q.prioridad or '—' }}</dd></div>
+</dl>
+
+<section>
+  <h2>Mensaje</h2>
+  <p class="texto">{{ q.descripcion or 'Sin descripción.' }}</p>
+  {% if q.adjunto %}<p><a href="/c/{{ c.slug }}/archivo/mensaje/{{ q.radicado }}" target="_blank" rel="noopener">Ver el archivo adjunto</a></p>{% endif %}
+</section>
+
+<form method="post" class="formulario ancho">
+  <h2>Gestión</h2>
+  <div class="par">
+    <label>Estado
+      <select name="estado">
+        {% for e in estados %}<option{% if e == q.estado or (q.estado not in estados and e == 'Nuevo') %} selected{% endif %}>{{ e }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Responsable
+      <input type="text" name="responsable" value="{{ q.responsable or '' }}" maxlength="120" placeholder="Quién la atiende" autocomplete="off">
+    </label>
+  </div>
+  <label>Respuesta dada
+    <textarea name="respuesta" rows="5" maxlength="4000">{{ q.respuesta or '' }}</textarea>
+    <small>Obligatoria para marcarla como resuelta.</small>
+  </label>
+  <label>Notas internas
+    <textarea name="notas" rows="3" maxlength="1000">{{ q.notas or '' }}</textarea>
+  </label>
+  <div class="acciones">
+    <button class="boton" type="submit">Guardar cambios</button>
+    <a href="/c/{{ c.slug }}/pqr">Volver a la lista</a>
+  </div>
+</form>
+{% endblock %}

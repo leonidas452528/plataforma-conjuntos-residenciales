@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Mantenimiento · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Mantenimiento</h1>
+  <span><a class="boton sec" href="/c/{{ c.slug }}/mantenimiento/reporte">Reportar un daño u observación</a>
+  <a class="boton" href="/c/{{ c.slug }}/mantenimiento/equipos/nuevo">Registrar un equipo</a></span></header>
+{% set tab = 'panel' %}{% include "_mant_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="estado">
+  <div><dt>equipos en el inventario</dt><dd>{{ kpi.equipos }}</dd></div>
+  <div class="{{ 'alerta' if kpi.vencidos }}"><dt>con el mantenimiento vencido</dt><dd>{{ kpi.vencidos }}</dd></div>
+  <div><dt>vencen en los próximos {{ 15 }} días</dt><dd>{{ kpi.proximos }}</dd></div>
+  <div><dt>órdenes de servicio abiertas</dt><dd>{{ kpi.ordenes }}</dd></div>
+</dl>
+{% if kpi.garantia %}<p class="aviso" role="note">{{ kpi.garantia }} {{ 'equipo tiene' if kpi.garantia == 1 else 'equipos tienen' }} la garantía vencida o por vencer en 60 días.</p>{% endif %}
+
+{% if ordenes %}
+<section><h2>Órdenes abiertas</h2>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Orden</th><th>Equipo</th><th>Motivo</th><th>Prioridad</th><th>Plazo</th><th>Estado</th></tr></thead>
+    <tbody>{% for o in ordenes %}
+      <tr><td class="apto"><a href="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}">{{ o.codigo }}</a></td><td class="apto">{{ o.equipo }}</td>
+        <td>{{ o.motivo|truncate(80) }}</td>
+        <td>{% if o.prioridad == 'Muy Alta' %}<span class="sello">Muy alta</span>{% else %}{{ o.prioridad }}{% endif %}</td>
+        <td>{{ o.plazo_ejecucion.strftime('%d/%m/%Y') if o.plazo_ejecucion else '—' }}
+          {% if o.plazo_ejecucion and o.plazo_ejecucion < hoy %}<small class="falla">vencido</small>{% endif %}</td>
+        <td>{{ o.estado }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div></section>
+{% endif %}
+
+<section><h2>Equipos</h2>
+  {% if equipos %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Equipo</th><th>Tipo</th><th>Ubicación</th><th>Último</th><th>Próximo</th><th>Estado</th></tr></thead>
+    <tbody>{% for e in equipos %}
+      <tr><td class="apto"><a href="/c/{{ c.slug }}/mantenimiento/equipos/{{ e.codigo }}">{{ e.codigo }}</a></td>
+        <td>{{ e.tipo }}</td><td>{{ e.ubicacion or '—' }}</td>
+        <td>{{ e.ultimo_mantenimiento.strftime('%d/%m/%Y') if e.ultimo_mantenimiento else '—' }}</td>
+        <td>{{ e.proximo.strftime('%d/%m/%Y') if e.proximo else '—' }}</td>
+        <td>{% if e.estado_mant == 'Vencido' %}<span class="falla">Vencido</span>{% else %}{{ e.estado_mant }}{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">Aún no hay equipos. Registra el primero (ascensor, bomba, planta…) para llevar su hoja de vida y calcular cuándo le toca mantenimiento.</p>{% endif %}
+</section>
+{% endblock %}

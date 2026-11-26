@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Cargar cartera · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Cargar cartera desde Excel</h1></header>
+{% set tab = 'cargar' %}{% include "_cartera_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<p class="nota-pagina">Sube el archivo que envía la contadora tal como llega: no importa el orden de las columnas ni de las filas. La plataforma busca la tabla, reconoce cada columna y cruza cada apartamento con los residentes registrados. Antes de cambiar nada te muestra qué encontró.</p>
+
+<form method="post" enctype="multipart/form-data" class="formulario ancho">
+  <div class="par">
+    <label>Archivo de Excel
+      <input type="file" name="archivo" accept=".xlsx,.xlsm,.csv" required>
+      <small>.xlsx de hasta 10 MB. Si trae varias hojas, la plataforma elige la que parece la cartera.</small>
+    </label>
+    <label>Mes de la cartera
+      <input type="month" name="mes" required max="{{ hoy.strftime('%Y-%m') }}">
+      <small>El mes al que corresponden los saldos del archivo.</small>
+    </label>
+  </div>
+  <div class="acciones"><button class="boton" type="submit">Revisar archivo</button></div>
+</form>
+
+<section>
+  <h2>Cargas anteriores</h2>
+  {% if historial %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Fecha</th><th>Mes</th><th>Archivo</th><th class="num">Aplicadas</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for k in historial %}
+      <tr>
+        <td>{{ k.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</td>
+        <td>{{ k.periodo|mes }}</td>
+        <td>{{ k.archivo_nombre }}<small>{{ k.usuario }}</small></td>
+        <td class="num">{{ k.resumen.get('aplicadas', k.resumen.get('aplicables', 0)) }}</td>
+        <td>{{ k.estado }}</td>
+        <td><a href="/c/{{ c.slug }}/cartera/cargas/{{ k.id }}">Ver</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}<p class="vacio">Aún no se ha cargado ningún archivo. El primero que subas aparecerá aquí.</p>{% endif %}
+</section>
+{% endblock %}

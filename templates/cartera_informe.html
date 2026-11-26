@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}Informe para cartelera · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Informe para cartelera</h1></header>
+{% set tab = 'informe' %}{% include "_cartera_tabs.html" %}
+
+{% if not periodo %}
+<p class="vacio">Primero carga la cartera: el informe se arma con el último corte.</p>
+{% else %}
+<p class="nota-pagina">Genera una hoja lista para imprimir y pegar en los ascensores y en la portería. Se arma con la cartera de <strong>{{ periodo|mes }}</strong> y lleva esa fecha de corte escrita.</p>
+{% if atraso and atraso >= 2 %}
+<p class="aviso desactualizada" role="note">Esta cartera tiene {{ atraso }} meses de antigüedad. Un informe con cifras viejas expuesto a todos los vecinos genera reclamos: actualiza la cartera antes de imprimir.</p>
+{% endif %}
+
+<form method="get" action="/c/{{ c.slug }}/cartera/informe/ver" target="_blank" class="formulario ancho"
+      >
+  <input type="hidden" name="periodo" value="{{ periodo.isoformat() }}">
+  <fieldset class="opciones">
+    <legend>¿Qué informe quieres?</legend>
+    <label class="opcion"><input type="radio" name="tipo" value="resumen" checked>
+      <span><strong>Resumen general</strong><small>Cifras de todo el conjunto y por torre, sin apartamentos ni nombres. Es el recomendado para publicar.</small></span></label>
+    <label class="opcion"><input type="radio" name="tipo" value="apartamentos"{% if atraso and atraso >= 2 %} disabled{% endif %}>
+      <span><strong>Listado por apartamento</strong><small>Agrega los números de apartamento con saldo pendiente. Sin nombres, pero el apartamento identifica a su propietario.</small></span></label>
+  </fieldset>
+  <label>Mostrar saldos desde (solo para el listado por apartamento)
+    <input type="text" name="minimo" inputmode="numeric" value="{{ c.umbral_mora|int }}" autocomplete="off">
+    <small>Por defecto, el umbral de mora del conjunto.</small>
+  </label>
+  <label>Mensaje de la administración (opcional)
+    <textarea name="mensaje" rows="3" maxlength="240" placeholder="Ponerse al día con la cuota de administración mantiene la vigilancia, el aseo y el mantenimiento de todos."></textarea>
+  </label>
+  <label class="check"><input type="checkbox" name="confirmo" value="si">
+    <span>Confirmo que el reglamento de propiedad horizontal o la asamblea autoriza publicar el listado por apartamento. <small>Los datos de deuda de una persona son datos personales (Ley 1581 de 2012). Si dudas, usa el resumen general.</small></span></label>
+  <div class="acciones"><button class="boton" type="submit">Generar informe</button></div>
+</form>
+{% endif %}
+{% endblock %}

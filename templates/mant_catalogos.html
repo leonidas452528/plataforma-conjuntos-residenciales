@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Catálogos de mantenimiento · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Catálogos de mantenimiento</h1></header>
+{% set tab = 'catalogos' %}{% include "_mant_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<section><h2>Tipos de equipo y frecuencia</h2>
+  <p class="nota-pagina">Cada cuántos días debe hacerse el mantenimiento preventivo. De aquí sale el próximo mantenimiento de cada equipo.</p>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Tipo</th><th class="num">Cada (días)</th><th>Qué incluye</th><th class="num">Equipos</th></tr></thead>
+    <tbody>{% for t in tipos %}<tr><td>{{ t.nombre }}</td><td class="num">{{ t.frecuencia_dias }}</td><td>{{ t.descripcion or '' }}</td><td class="num">{{ t.equipos }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/catalogos/tipo" class="formulario ancho">
+    <div class="par tres">
+      <label>Tipo (nuevo o existente) <input type="text" name="nombre" required></label>
+      <label>Cada cuántos días <input type="number" name="frecuencia_dias" min="1" max="3650" required></label>
+      <label>Qué incluye <input type="text" name="descripcion"></label>
+    </div>
+    <button class="boton sec" type="submit">Guardar tipo</button>
+  </form></section>
+
+<section><h2>Proveedores</h2>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Proveedor</th><th>Servicio</th><th>Contacto</th><th>Contrato</th><th></th></tr></thead>
+    <tbody>{% for p in provs %}
+      <tr><td>{{ p.nombre }}</td><td>{{ p.tipo_servicio }}</td>
+        <td>{{ p.contacto or '—' }}<small>{{ p.telefono or '' }} {{ p.correo or '' }}</small></td>
+        <td>{{ 'Vigente' if p.contrato_vigente else 'No vigente' }}{% if p.fecha_fin_contrato %}<small>hasta {{ p.fecha_fin_contrato.strftime('%d/%m/%Y') }}</small>{% endif %}</td>
+        <td><form method="post" action="/c/{{ c.slug }}/mantenimiento/catalogos/proveedor/{{ p.id }}"><input type="hidden" name="accion" value="{{ 'desactivar' if p.contrato_vigente else 'activar' }}"><button class="enlace" type="submit">{{ 'Marcar sin contrato' if p.contrato_vigente else 'Marcar vigente' }}</button></form></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/catalogos/proveedor" class="formulario ancho">
+    <div class="par"><label>Nombre <input type="text" name="nombre" required></label>
+      <label>Tipo de servicio <input type="text" name="tipo_servicio" required placeholder="Ascensor, Vigilancia…"></label></div>
+    <div class="par tres"><label>Contacto <input type="text" name="contacto"></label>
+      <label>Teléfono <input type="tel" name="telefono"></label><label>Correo <input type="email" name="correo"></label></div>
+    <div class="par"><label>Contrato hasta <input type="date" name="fecha_fin_contrato"></label>
+      <label class="check"><input type="checkbox" name="contrato_vigente" value="si" checked> Contrato vigente</label></div>
+    <button class="boton sec" type="submit">Agregar proveedor</button>
+  </form></section>
+
+<section><h2>Prioridad de las órdenes</h2>
+  <p class="nota-pagina">Al crear una orden se elige la condición que mejor describe el caso; de ahí sale su prioridad.</p>
+  <table class="libro"><thead><tr><th>Condición</th><th>Prioridad</th></tr></thead>
+    <tbody>{% for p in prio %}<tr><td>{{ p.condicion }}</td><td>{{ p.nivel }}</td></tr>{% endfor %}</tbody></table>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/catalogos/prioridad" class="formulario ancho">
+    <div class="par"><label>Nueva condición <input type="text" name="condicion" required></label>
+      <label>Prioridad <select name="nivel">{% for n in niveles %}<option>{{ n }}</option>{% endfor %}</select></label></div>
+    <button class="boton sec" type="submit">Agregar condición</button>
+  </form></section>
+{% endblock %}

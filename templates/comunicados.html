@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Comunicados · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera">
+  <h1>Comunicados</h1>
+  <a class="boton" href="/c/{{ c.slug }}/comunicados/nuevo">Redactar un comunicado</a>
+</header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if not lista %}
+<p class="vacio">Aún no hay comunicados. Redacta el primero: lo verán los residentes en su portal y podrás imprimirlo para la cartelera.</p>
+{% else %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Título</th><th>Para</th><th>Estado</th><th>Publicado</th><th class="num">Enterados</th></tr></thead>
+  <tbody>
+    {% for k in lista %}
+    <tr>
+      <td><a href="/c/{{ c.slug }}/comunicados/{{ k.id }}">{{ k.titulo }}</a></td>
+      <td>{% if k.alcance == 'todos' %}Todo el conjunto{% elif k.alcance == 'torre' %}Torre {{ k.torre }}{% else %}Apto {{ k.unidad }}{% endif %}</td>
+      <td>{{ k.estado }}{% if k.vence %}<small>hasta el {{ k.vence.strftime('%d/%m/%Y') }}</small>{% endif %}</td>
+      <td>{{ k.publicado.astimezone().strftime('%d/%m/%Y') if k.publicado else '—' }}</td>
+      <td class="num">{% if k.requiere_acuse and k.estado == 'Publicado' %}{{ k.acuses }} de {{ k.destinatarios }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

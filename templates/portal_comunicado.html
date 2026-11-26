@@ -1,0 +1,19 @@
+{% extends "portal_base.html" %}
+{% block titulo %}{{ k.titulo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<h1>{{ k.titulo }}</h1>
+<p class="nota-pagina">Comunicado del {{ k.publicado.astimezone().strftime('%d/%m/%Y') }}</p>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<p class="texto">{{ k.cuerpo }}</p>
+{% if k.requiere_acuse %}
+  {% if k.enterado %}
+  <p class="aviso">Confirmaste que estás enterado el {{ k.enterado.astimezone().strftime('%d/%m/%Y a las %H:%M') }}.</p>
+  {% else %}
+  <form method="post" action="/r/{{ c.slug }}/comunicado/{{ k.id }}/enterado" class="acciones">
+    <button class="boton" type="submit">Estoy enterado</button>
+    <span class="nota-pagina">La administración necesita que confirmes que leíste este comunicado.</span>
+  </form>
+  {% endif %}
+{% endif %}
+<p><a href="/r/{{ c.slug }}/inicio">Volver a mi unidad</a></p>
+{% endblock %}

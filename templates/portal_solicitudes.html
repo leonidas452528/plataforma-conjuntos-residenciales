@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitudes de clave · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Solicitudes de clave del portal</h1></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+{% if prueba %}<p class="aviso prueba" role="note"><strong>Modo prueba:</strong> los correos salen a {{ prueba }}, no a los propietarios. Para que lleguen a los residentes hay que desactivar el modo prueba.</p>{% endif %}
+<p class="nota-pagina">La primera vez, el residente que tiene correo registrado recibe su código solo. Aquí quedan las demás: reemisiones, WhatsApp y apartamentos sin correo. El código nuevo anula el anterior.</p>
+{% if lista %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Apto</th><th>Propietario</th><th>Pidió</th><th>Por qué está aquí</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for s in lista %}
+  <tr>
+    <td class="apto">{{ s.codigo }}</td><td>{{ s.nombre|nombre }}</td><td>{{ s.canal }}</td><td>{{ s.motivo }}</td>
+    <td>{{ s.creado.astimezone().strftime('%d/%m %H:%M') }}</td><td>{{ s.estado }}</td>
+    <td class="enlaces">
+      {% if s.estado == 'Pendiente' %}
+      <form method="post" action="/c/{{ c.slug }}/portal/solicitudes/{{ s.id }}" style="display:inline">
+        {% if s.correo %}<button class="boton sec" name="accion" value="correo">Emitir y enviar por correo</button>{% endif %}
+        {% if s.celular %}<button class="boton sec" name="accion" value="whatsapp">Emitir y abrir WhatsApp</button>{% endif %}
+        <button class="boton sec" name="accion" value="descartar">Descartar</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="vacio">No hay solicitudes de clave.</p>{% endif %}
+{% endblock %}

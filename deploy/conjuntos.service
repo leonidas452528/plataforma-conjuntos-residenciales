@@ -1,0 +1,21 @@
+[Unit]
+Description=Administración de conjuntos residenciales
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=conjuntos
+Group=conjuntos
+WorkingDirectory=/opt/conjuntos
+EnvironmentFile=/etc/conjuntos.env
+ExecStart=/opt/conjuntos/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 --log-level warning
+Restart=always
+RestartSec=3
+# El servicio solo escribe donde guarda archivos de los residentes.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full   # /usr y /etc de solo lectura; /opt y /var/lib siguen escribibles
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

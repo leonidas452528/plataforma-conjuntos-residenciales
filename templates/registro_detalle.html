@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}{{ k.radicado }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ titulos[k.tipo] }}</h1><span class="periodo">{{ 'Vigente' if k.vigente else ('Visita' if k.tipo == 'dp' else 'Historial') }}</span></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Radicado</dt><dd class="apto">{{ k.radicado }}</dd></div>
+  <div><dt>Apartamento</dt><dd class="apto"><a href="/c/{{ c.slug }}/registros/unidad/{{ k.unidad }}">{{ k.unidad }}</a> · torre {{ k.torre }}</dd></div>
+  <div><dt>Firmó</dt><dd>{{ k.nombre|nombre }}<small>{{ k.documento }}</small></dd></div>
+  <div><dt>Fecha</dt><dd>{{ k.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}<small>por {{ k.canal }}{% if k.creado_por %} · {{ k.creado_por }}{% endif %}</small></dd></div>
+  <div><dt>Correo</dt><dd>{{ k.estado_envio }}{% if k.enviado %}<small>{{ k.enviado.astimezone().strftime('%d/%m/%Y %H:%M') }}</small>{% endif %}</dd></div>
+  <div><dt>Confirmó recepción</dt><dd>{{ k.confirmado.astimezone().strftime('%d/%m/%Y %H:%M') if k.confirmado else 'Aún no' }}</dd></div>
+</dl>
+<div class="acciones">
+  {% if k.pdf %}<a class="boton" href="/c/{{ c.slug }}/registros/{{ k.radicado }}/pdf">Descargar constancia (PDF)</a>{% endif %}
+  <a href="/c/{{ c.slug }}/registros">Volver a registros</a>
+</div>
+{% for clave, valor in k.datos.items() %}
+  {% if valor is mapping and valor.values()|select|list %}
+  <section><h2>{{ secciones.get(clave, clave|capitalize) }}</h2>
+    <table class="libro"><tbody>{% for a, b in valor.items() %}{% if b %}<tr><th>{{ rotulos.get(a, a|replace('_', ' ')|capitalize) }}</th><td>{{ b }}</td></tr>{% endif %}{% endfor %}</tbody></table></section>
+  {% elif valor is iterable and valor is not string and valor is not mapping and valor %}
+  <section><h2>{{ secciones.get(clave, clave|capitalize) }}</h2>
+    <div class="scroll"><table class="libro">
+      <thead><tr>{% for a in valor[0].keys() %}<th>{{ rotulos.get(a, a|replace('_', ' ')|capitalize) }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for fila in valor %}<tr>{% for a in valor[0].keys() %}<td>{{ fila.get(a) or '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div></section>
+  {% endif %}
+{% endfor %}
+<section><h2>Firma</h2>
+  <img class="vista-firma" src="/c/{{ c.slug }}/registros/{{ k.radicado }}/firma" alt="Firma de {{ k.nombre }}">
+  <p class="nota-pagina">Política aceptada, versión {{ k.politica_version }}. Huella de integridad (SHA-256): <code>{{ k.huella }}</code></p>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Visitantes · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Visitantes, técnicos y proveedores</h1>
+  <a class="boton" href="/c/{{ c.slug }}/visitantes/nuevo">Registrar visitante</a></header>
+<form method="get" class="filtros">
+  <label>Desde<input type="date" name="desde" value="{{ desde.isoformat() }}"></label>
+  <label>Hasta<input type="date" name="hasta" value="{{ hasta.isoformat() }}"></label>
+  <label>Tipo<select name="rol"><option value="">Todos</option>{% for t in roles %}<option{% if t == rol %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <button class="boton sec" type="submit">Filtrar</button>
+</form>
+<p class="nota-pagina">{{ c.nombre }} · Generado el {{ generado.strftime('%d/%m/%Y') }} · {{ lista|length }} registros.</p>
+{% if lista %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Fecha y hora</th><th>Tipo</th><th>Visitante</th><th>Identificación</th><th>Apto visitado</th></tr></thead>
+  <tbody>{% for r in lista %}
+    <tr><td>{{ r.creado.astimezone().strftime('%d/%m/%Y %H:%M') }}</td><td>{{ r.datos.get('tipo_de_visita') }}</td>
+      <td><a href="/c/{{ c.slug }}/registros/{{ r.radicado }}">{{ r.datos.visitante.nombre|nombre }}</a></td>
+      <td>{{ r.datos.visitante.identificacion }}</td><td class="apto">{{ r.codigo }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="vacio">No hay visitas registradas en ese rango.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}{{ e.codigo }} · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>{{ e.codigo }} — {{ e.tipo }}</h1>
+  <a class="boton sec" href="/c/{{ c.slug }}/mantenimiento/reporte?equipo={{ e.codigo }}">Reportar un daño u observación</a></header>
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+<dl class="ficha">
+  <div><dt>Ubicación</dt><dd>{{ e.ubicacion or '—' }}</dd></div>
+  <div><dt>Marca y modelo</dt><dd>{{ e.marca or '—' }} {{ e.modelo or '' }}<small>serial {{ e.serial or '—' }}</small></dd></div>
+  <div><dt>Instalado</dt><dd>{{ e.fecha_instalacion.strftime('%d/%m/%Y') if e.fecha_instalacion else '—' }}<small>{{ e.proveedor_instalador or '' }}</small></dd></div>
+  <div><dt>Garantía hasta</dt><dd>{{ e.garantia_hasta.strftime('%d/%m/%Y') if e.garantia_hasta else '—' }}
+    {% if e.garantia_hasta and e.garantia_hasta < hoy %}<small class="falla">vencida</small>{% endif %}</dd></div>
+  <div><dt>Último mantenimiento</dt><dd>{{ e.ultimo_mantenimiento.strftime('%d/%m/%Y') if e.ultimo_mantenimiento else 'Sin registro' }}</dd></div>
+  <div><dt>Próximo (cada {{ e.frecuencia_dias or '—' }} días)</dt><dd>{{ e.proximo.strftime('%d/%m/%Y') if e.proximo else '—' }}
+    <small{% if e.estado_mant == 'Vencido' %} class="falla"{% endif %}>{{ e.estado_mant }}</small></dd></div>
+</dl>
+{% if e.especificaciones %}<section><h2>Especificaciones</h2><p class="texto">{{ e.especificaciones }}</p></section>{% endif %}
+
+<section><h2>Registrar un mantenimiento</h2>
+  <form method="post" action="/c/{{ c.slug }}/mantenimiento/equipos/{{ e.codigo }}/bitacora" class="formulario ancho">
+    <div class="par tres">
+      <label>Tipo <select name="tipo"><option>Preventivo</option><option>Correctivo</option></select></label>
+      <label>Fecha <input type="date" name="fecha" value="{{ hoy.isoformat() }}" max="{{ hoy.isoformat() }}"></label>
+      <label>Técnico <input type="text" name="tecnico"></label>
+    </div>
+    <label>Qué se hizo <textarea name="descripcion" rows="3" maxlength="2000" required></textarea></label>
+    <div class="par">
+      <label>Piezas cambiadas <input type="text" name="piezas" placeholder="Separadas por coma"></label>
+      <label>Proveedor <input type="text" name="proveedor"></label>
+    </div>
+    <button class="boton" type="submit">Registrar mantenimiento</button>
+  </form></section>
+
+<section><h2>Bitácora de mantenimiento</h2>
+  {% if bitacora %}
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Piezas</th><th>Quién</th></tr></thead>
+    <tbody>{% for b in bitacora %}
+      <tr><td>{{ b.fecha.strftime('%d/%m/%Y') }}</td><td>{{ b.tipo }}</td><td>{{ b.descripcion }}</td>
+        <td>{{ b.piezas|join(', ') if b.piezas else '—' }}</td><td>{{ b.tecnico or '' }}<small>{{ b.proveedor or '' }}</small></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="vacio">Sin mantenimientos registrados.</p>{% endif %}</section>
+
+{% if e.historial %}<section><h2>Historial de piezas cambiadas</h2>
+  <ul class="lista-simple">{% for h in e.historial|reverse %}<li><strong>{{ h.fecha }}</strong>: {{ h.piezas|join(', ') if h.piezas else 'sin piezas' }}. {{ h.detalle }}{% if h.orden %} <small>({{ h.orden }})</small>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+
+{% if ordenes %}<section><h2>Órdenes de servicio</h2>
+  <ul class="lista-simple">{% for o in ordenes %}<li><a href="/c/{{ c.slug }}/mantenimiento/ordenes/{{ o.codigo }}">{{ o.codigo }}</a>: {{ o.motivo|truncate(70) }} — {{ o.prioridad }}, {{ o.estado }}</li>{% endfor %}</ul></section>{% endif %}
+{% if monitoreos %}<section><h2>Monitoreos</h2>
+  <ul class="lista-simple">{% for m in monitoreos %}<li>{{ m.motivo|truncate(80) }} — {{ m.periodicidad }}, {{ 'activo' if m.activo else 'cerrado' }}</li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

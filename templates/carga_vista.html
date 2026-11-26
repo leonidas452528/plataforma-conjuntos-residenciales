@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block titulo %}Revisión de carga · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+{% set bloq = nov|selectattr('tipo', 'in', ['unidad_desconocida', 'cambio_de_unidad', 'unidad_duplicada', 'saldo_ilegible'])|list %}
+{% set avis = nov|selectattr('tipo', 'in', ['propietario_distinto', 'saldo_calculado', 'saldo_no_cuadra'])|list %}
+<header class="cabecera"><h1>Revisión: {{ k.archivo_nombre }}</h1></header>
+{% set tab = 'cargar' %}{% include "_cartera_tabs.html" %}
+{% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
+
+<dl class="ficha">
+  <div><dt>Mes de la cartera</dt><dd>{{ k.periodo|mes }}</dd></div>
+  <div><dt>Hoja usada</dt><dd>{{ r.hoja }}</dd></div>
+  <div><dt>Apartamentos en el archivo</dt><dd class="apto">{{ r.filas }}</dd></div>
+  <div><dt>Se aplicarán</dt><dd class="apto">{{ r.aplicables }}</dd></div>
+  <div><dt>No se aplicarán</dt><dd class="apto{% if bloq %} falla{% endif %}">{{ bloq|length }}</dd></div>
+  <div><dt>No vienen en el archivo</dt><dd class="apto">{{ r.ausentes|length }}</dd></div>
+</dl>
+
+{% if r.periodo_sugerido and r.periodo_sugerido[:7] != k.periodo.strftime('%Y-%m') %}
+<p class="aviso desactualizada" role="note">El archivo parece ser de <strong>{{ r.periodo_sugerido[:7] }}</strong> y elegiste <strong>{{ k.periodo.strftime('%Y-%m') }}</strong>. Si es un error, descarta esta carga y súbela con el mes correcto.</p>
+{% endif %}
+{% if previas and k.estado == 'Vista previa' %}
+<p class="aviso" role="note">Ya hay cartera cargada para {{ k.periodo|mes }} ({{ previas }} apartamentos): los apartamentos de este archivo actualizarán sus saldos; los demás no cambian.</p>
+{% endif %}
+
+{% if r.hojas|length > 1 and k.estado == 'Vista previa' %}
+<form method="post" action="/c/{{ c.slug }}/cartera/cargas/{{ k.id }}/hoja" class="formulario">
+  <label>El archivo tiene varias hojas parecidas. Hoja a usar
+    <select name="hoja" onchange="this.form.submit()">
+      {% for h in r.hojas %}<option value="{{ h.nombre }}"{% if h.nombre == r.hoja %} selected{% endif %}>{{ h.nombre }} — {{ h.cobertura }} % de apartamentos reconocidos</option>{% endfor %}
+    </select>
+  </label>
+</form>
+{% endif %}
+
+<section>
+  <h2>Columnas reconocidas</h2>
+  <p class="nota-pagina">Fila de encabezados: {{ r.fila_encabezado }}.</p>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Dato</th><th>Columna del archivo</th></tr></thead>
+    <tbody>
+      {% set nombres = {'unidad': 'Apartamento', 'torre': 'Torre', 'nombre': 'Propietario', 'documento': 'Identificación', 'saldo': 'Saldo', 'admon': 'Administración', 'anticipo': 'Anticipo', 'intereses': 'Intereses', 'cuota_extra': 'Cuota extra', 'retro': 'Retroactivo', 'cargos_juridicos': 'Cargos jurídicos', 'multa_asamblea': 'Multa de asamblea', 'multa_convivencia': 'Multa de convivencia', 'otros': 'Otros cargos'} %}
+      {% for campo, enc in r.columnas.items() %}<tr><td>{{ nombres.get(campo, campo) }}</td><td>{{ enc }}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if 'saldo' not in r.columnas %}<p class="aviso desactualizada">No encontré una columna de saldo: se calculó sumando los rubros.</p>{% endif %}
+</section>
+
+{% if bloq %}
+<section>
+  <h2>Filas que no se aplicarán ({{ bloq|length }})</h2>
+  <p class="nota-pagina">Corrige estas filas en el Excel y vuelve a subirlo: solo se actualizan los apartamentos que vengan en el archivo.</p>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Fila</th><th>En el archivo</th><th>Qué pasó</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      {% for n in bloq %}
+      <tr><td class="apto">{{ n.excel }}</td><td class="apto">{{ n.codigo }}</td><td>{{ n.detalle }}</td><td>{{ n.sugerencia }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if avis %}
+<section>
+  <h2>Avisos ({{ avis|length }})</h2>
+  <p class="nota-pagina">Estas filas sí se aplican, pero conviene revisarlas.</p>
+  <div class="scroll"><table class="libro">
+    <thead><tr><th>Fila</th><th>Apto</th><th>Qué pasó</th></tr></thead>
+    <tbody>
+      {% for n in avis %}<tr><td class="apto">{{ n.excel }}</td><td class="apto">{{ n.codigo }}</td><td>{{ n.detalle }}{% if n.sugerencia %}<small>{{ n.sugerencia }}</small>{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if r.ausentes %}
+<section>
+  <h2>Apartamentos registrados que no vienen en el archivo ({{ r.ausentes|length }})</h2>
+  <p class="nota-pagina">Su saldo no cambia. Si alguno ya no debería estar, revisa si se retiró del conjunto o cambió de numeración.</p>
+  <p class="texto">{{ r.ausentes|join(', ') }}</p>
+</section>
+{% endif %}
+
+{% if k.estado == 'Vista previa' %}
+<div class="acciones">
+  <form method="post" action="/c/{{ c.slug }}/cartera/cargas/{{ k.id }}/aplicar"
+        onsubmit="return confirm('Se actualizarán los saldos de {{ r.aplicables }} apartamentos para {{ k.periodo|mes }}. ¿Continuar?')">
+    <button class="boton" type="submit"{% if not r.aplicables %} disabled{% endif %}>Aplicar {{ r.aplicables }} apartamentos</button>
+  </form>
+  <form method="post" action="/c/{{ c.slug }}/cartera/cargas/{{ k.id }}/descartar">
+    <button class="boton sec" type="submit">Descartar</button>
+  </form>
+</div>
+{% else %}
+<p class="aviso">Esta carga está <strong>{{ k.estado|lower }}</strong>{% if k.aplicada %} desde el {{ k.aplicada.astimezone().strftime('%d/%m/%Y %H:%M') }}{% endif %}.</p>
+{% endif %}
+{% endblock %}

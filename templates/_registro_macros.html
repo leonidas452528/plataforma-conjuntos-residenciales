@@ -1,0 +1,80 @@
+{% macro campo(nombre, etiqueta, valor='', tipo='text', requerido=False, ayuda='', modo='') %}
+<label>{{ etiqueta }}<input type="{{ tipo }}" name="{{ nombre }}" value="{{ valor or '' }}" maxlength="200" autocomplete="off"{% if requerido %} required{% endif %}{% if modo %} inputmode="{{ modo }}"{% endif %}>{% if ayuda %}<small>{{ ayuda }}</small>{% endif %}</label>
+{% endmacro %}
+
+{% macro doc(nombre, valor, tipos) %}
+<label>Tipo de documento<select name="{{ nombre }}" required><option value="">Elige…</option>{% for t in tipos %}<option{% if t == valor %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+{% endmacro %}
+
+{% macro persona(i, p, tipos, etiqueta) %}
+<fieldset class="fila"><legend>{{ etiqueta }}</legend>
+  <div class="par">{{ campo('personas.%s.nombre' % i, 'Nombre completo', p.get('nombre')) }}{{ doc('personas.%s.tipo_doc' % i, p.get('tipo_doc'), tipos) }}</div>
+  <div class="par">{{ campo('personas.%s.identificacion' % i, 'Número de identificación', p.get('identificacion'), modo='numeric') }}{{ campo('personas.%s.correo' % i, 'Correo electrónico', p.get('correo'), 'email') }}</div>
+  <div class="par">{{ campo('personas.%s.telefono' % i, 'Teléfono móvil', p.get('telefono'), 'tel', modo='tel') }}{{ campo('personas.%s.direccion' % i, 'Dirección de residencia', p.get('direccion')) }}</div>
+  <div class="par">{{ campo('personas.%s.ciudad' % i, 'Ciudad', p.get('ciudad')) }}{{ campo('personas.%s.pais' % i, 'País', p.get('pais') or 'Colombia') }}</div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro predio(grupo, i, p, etiqueta) %}
+<fieldset class="fila"><legend>{{ etiqueta }}</legend>
+  <div class="par tres">{{ campo(grupo ~ '.' ~ i ~ '.id', 'Número o ID', p.get('id')) }}{{ campo(grupo ~ '.' ~ i ~ '.matricula', 'Matrícula inmobiliaria', p.get('matricula')) }}{{ campo(grupo ~ '.' ~ i ~ '.chip', 'Chip catastral', p.get('chip')) }}</div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro vehiculo(i, p) %}
+<fieldset class="fila"><legend>Vehículo</legend>
+  <div class="par tres">
+    <label>Tipo<select name="vehiculos.{{ i }}.tipo">{% for t in ['Carro', 'Moto', 'Otro'] %}<option{% if t == p.get('tipo') %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+    {{ campo('vehiculos.%s.placa' % i, 'Placa', p.get('placa')) }}{{ campo('vehiculos.%s.marca' % i, 'Marca', p.get('marca')) }}</div>
+  <div class="par">{{ campo('vehiculos.%s.modelo' % i, 'Modelo', p.get('modelo')) }}{{ campo('vehiculos.%s.color' % i, 'Color', p.get('color')) }}</div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro rodante(i, p) %}
+<fieldset class="fila"><legend>Bicicleta, patineta u otro</legend>
+  <div class="par tres">{{ campo('rodantes.%s.tipo' % i, 'Tipo', p.get('tipo')) }}{{ campo('rodantes.%s.marca' % i, 'Marca', p.get('marca')) }}{{ campo('rodantes.%s.color' % i, 'Color', p.get('color')) }}</div>
+  <input type="hidden" name="rodantes.{{ i }}.modelo" value="{{ p.get('modelo') or '' }}">
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro autorizado(i, p) %}
+<fieldset class="fila"><legend>Persona autorizada</legend>
+  <div class="par">{{ campo('autorizados.%s.nombre' % i, 'Nombres', p.get('nombre')) }}{{ campo('autorizados.%s.apellidos' % i, 'Apellidos', p.get('apellidos')) }}</div>
+  <div class="par tres">{{ campo('autorizados.%s.identificacion' % i, 'Identificación', p.get('identificacion'), modo='numeric') }}{{ campo('autorizados.%s.movil' % i, 'Celular', p.get('movil'), 'tel') }}{{ campo('autorizados.%s.parentesco' % i, 'Parentesco', p.get('parentesco')) }}</div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro mascota(i, p) %}
+<fieldset class="fila"><legend>Mascota</legend>
+  <div class="par tres">{{ campo('mascotas.%s.tipo' % i, 'Especie', p.get('tipo'), ayuda='Perro, gato…') }}{{ campo('mascotas.%s.nombre' % i, 'Nombre', p.get('nombre')) }}{{ campo('mascotas.%s.raza' % i, 'Raza', p.get('raza')) }}</div>
+  <div class="par tres">{{ campo('mascotas.%s.color' % i, 'Color', p.get('color')) }}
+    <label>Sexo<select name="mascotas.{{ i }}.sexo">{% for t in ['Hembra', 'Macho'] %}<option{% if t == p.get('sexo') %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+    {{ campo('mascotas.%s.edad_meses' % i, 'Edad en meses', p.get('edad_meses'), modo='numeric') }}</div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro itt(i, p) %}
+<fieldset class="fila"><legend>Proveedor de servicios</legend>
+  <div class="par">{{ campo('itt.%s.proveedor' % i, 'Proveedor', p.get('proveedor')) }}
+    <div class="opciones-fila">
+      <label class="check"><input type="checkbox" name="itt.{{ i }}.internet" value="Sí"{% if p.get('internet') == 'Sí' %} checked{% endif %}> Internet</label>
+      <label class="check"><input type="checkbox" name="itt.{{ i }}.telefonia" value="Sí"{% if p.get('telefonia') == 'Sí' %} checked{% endif %}> Telefonía</label>
+      <label class="check"><input type="checkbox" name="itt.{{ i }}.television" value="Sí"{% if p.get('television') == 'Sí' %} checked{% endif %}> Televisión</label>
+    </div></div>
+  <button type="button" class="enlace" data-quitar>Quitar</button>
+</fieldset>
+{% endmacro %}
+
+{% macro si_no(nombre, etiqueta, valor) %}
+{% set marcado = (valor|string|lower) in ['sí', 'si', 'true', 'on'] %}
+<fieldset class="sino"><legend>{{ etiqueta }}</legend>
+  <label class="check"><input type="radio" name="{{ nombre }}" value="si"{% if marcado %} checked{% endif %}> Sí</label>
+  <label class="check"><input type="radio" name="{{ nombre }}" value="no"{% if not marcado %} checked{% endif %}> No</label>
+</fieldset>
+{% endmacro %}

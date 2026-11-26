@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Listado para asamblea · {{ c.nombre }}{% endblock %}
+{% block contenido %}
+<header class="cabecera"><h1>Listado de propietarios para asamblea</h1>
+  <button class="boton" type="button" onclick="window.print()">Imprimir</button></header>
+<p class="nota-pagina"><strong>{{ c.nombre }}</strong> · Generado el {{ generado.strftime('%d/%m/%Y a las %H:%M') }}. Solo propietarios con registro vigente.</p>
+{% if sin_registro %}<p class="aviso desactualizada" role="note">{{ sin_registro }} apartamentos todavía no tienen propietario registrado: aparecen en blanco.</p>{% endif %}
+{% if not con_coef %}<p class="aviso" role="note">El coeficiente de copropiedad aún no está cargado. Es el dato que se usa para el quórum; falta recibirlo de la administración.</p>{% endif %}
+<div class="scroll"><table class="libro">
+  <thead><tr><th>Torre</th><th>Apto</th><th>Propietario</th><th>Identificación</th><th class="num">Coeficiente</th><th>Firma</th></tr></thead>
+  <tbody>{% for r in lista %}
+    <tr><td>{{ r.torre }}</td><td class="apto">{{ r.codigo }}</td><td>{{ r.nombre|nombre or '—' }}</td><td>{{ r.documento or '' }}</td>
+      <td class="num">{{ r.coeficiente if r.coeficiente is not none else '—' }}</td><td class="casilla-firma"></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}
