@@ -2,7 +2,8 @@ datos_origen/
 .venv/
 .secret
 __pycache__/
-correo/
+correo/*
+!correo/ejemplo.json.example
 uploads/
 .ngrok-policy.yml
 credenciales_acceso.txt
